@@ -24,8 +24,10 @@ sidebar:
 | `gowave-node core install --repo owner/repo --version v1.0.0 -y` | Install a custom Xray core from another repository |
 | `gowave-node core update` | Update Xray from `CUSTOM_CORE_URL` if set, or choose an Xray release |
 | `gowave-node core reset` | Restore the default managed core (`rw-core`). Requires a saved stock core and `CUSTOM_CORE_URL` to be unset |
-| `gowave-node geodata update` | Refresh files configured by `GEOIP_URL` and/or `GEOSITE_URL`. Restart the node to load them |
+| `gowave-node geodata update` | Download files from `GEOIP_URL` and/or `GEOSITE_URL`. Then run `gowave-node restart` |
 | `gowave-node version` | Print current node version |
+
+The node downloads files from the Xray profile at core startup. See [setting geodata in an Xray profile](../configuration/#from-an-xray-profile).
 
 Run commands as the service user, usually `root` (or via `sudo`): the CLI communicates with the daemon through a private discovery file in `/run/gowave-node` (or the path set in `GOWAVE_NODE_RUNTIME_DIR`). Installs moved from the old name also keep the `remnanode` and `remnanode-go` commands.
 

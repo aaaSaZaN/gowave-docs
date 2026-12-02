@@ -11,6 +11,8 @@ You need a Debian/Ubuntu or RHEL-family server (`amd64` or `arm64`) and a domain
 sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/aaaSaZaN/gowave/main/install.sh)"
 ```
 
+To try Gowave on one server, see the [experimental setup with a node and subscription page](#experimental-setup).
+
 Run it in an SSH session: the installer asks questions and refuses to start without an interactive terminal. The exception is an update with [`--update`](#command-line-options). It also checks that it runs as root on a system with systemd and `apt` or `dnf`, and installs `curl`, `tar`, `openssl`, `ss` and `sha256sum` if any are missing.
 
 ## What the installer asks
@@ -139,6 +141,7 @@ sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/aaaSaZaN/gowave/mai
 | `--version v1.2.3` | `GOWAVE_VERSION` | Pin a stable release. `dev` selects the dev channel |
 | `--update` | `GOWAVE_ACTION=update` | Update an existing install with no prompts and no terminal |
 | `--lang ru\|en` | `GOWAVE_LANG` | Message language without asking |
+| `--my-next-install-would-be-manual` | — | [Experimental setup](#experimental-setup) on one server |
 
 `--update` keeps the installed channel unless you give one, so it works from cron and Ansible:
 
@@ -148,6 +151,24 @@ sudo bash /tmp/gowave-install.sh --update --lang en
 ```
 
 A fresh install still needs a terminal, because it asks about the domain, the proxy and the database. Ready-made playbooks live in [gowave-ansible](https://github.com/aaaSaZaN/gowave-ansible).
+
+## Experimental setup
+
+:::caution[For evaluation only]
+Try this mode on a test server. We advise against using it for your primary panel. The author makes no guarantee that the script will work and accepts no responsibility for errors, failures, or their consequences.
+:::
+
+With `--my-next-install-would-be-manual`, the installer sets up the SQLite panel under systemd, installs Gowave Node on the same server, and runs the subscription page in Docker. It registers the node with the panel and creates a VLESS REALITY profile, a host, and the `Gowave Reality` squad. Assign test users to that squad when you create them.
+
+Point three distinct DNS names at the server, one for the panel, one for the subscription page, and one for the node and its Selfsteal site. Use DNS only for the node's domain, with CDN proxying disabled. Nginx stream routes connections on TCP port `443` by server name (SNI). Certbot issues a certificate for all three names using port `80`.
+
+Run the installer with this flag in an SSH session.
+
+```bash
+sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/aaaSaZaN/gowave/main/install.sh)" _ --my-next-install-would-be-manual
+```
+
+Use this mode for a fresh installation. If it stops partway through, rerun the same command to resume. The flag is incompatible with `--update`.
 
 ## Manual installation
 

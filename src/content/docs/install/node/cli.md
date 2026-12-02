@@ -24,8 +24,10 @@ sidebar:
 | `gowave-node core install --repo owner/repo --version v1.0.0 -y` | Поставить кастомное ядро Xray из стороннего репозитория |
 | `gowave-node core update` | Обновить Xray по `CUSTOM_CORE_URL`, если задан, или выбрать релиз Xray |
 | `gowave-node core reset` | Вернуть стандартное ядро `rw-core`. Требует сохранённого штатного ядра и отключённого `CUSTOM_CORE_URL` |
-| `gowave-node geodata update` | Обновить файлы по `GEOIP_URL` и/или `GEOSITE_URL`. Для загрузки файлов перезапустите ноду |
+| `gowave-node geodata update` | Скачать файлы по `GEOIP_URL` и/или `GEOSITE_URL`. Затем выполните `gowave-node restart` |
 | `gowave-node version` | Вывести текущую версию ноды |
+
+Файлы из профиля Xray нода скачивает при запуске ядра. См. [настройку геофайлов через панель](../configuration/#через-профиль-xray-в-панели).
 
 Запускайте команды от root (или через `sudo`): CLI взаимодействует с демоном через служебный файл обнаружения в каталоге `/run/gowave-node` (или по пути из переменной `GOWAVE_NODE_RUNTIME_DIR`). На установках, переехавших со старого имени, работают и прежние команды `remnanode` и `remnanode-go`.
 

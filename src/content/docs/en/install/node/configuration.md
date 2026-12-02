@@ -1,6 +1,6 @@
 ---
 title: Configuration
-description: Gowave Node environment variables.
+description: Gowave Node environment variables, Xray core, and geodata.
 sidebar:
   order: 2
 ---
@@ -14,9 +14,9 @@ Settings are read from `.env` next to the binary or from `/opt/gowave-node/.env`
 | `XRAY_CORE_PATH` | found next to it or on the system | Path to the Xray core binary |
 | `CUSTOM_CORE_URL` | — | Direct HTTPS URL for a local Xray core |
 | `CUSTOM_CORE_SHA256` | — | Optional SHA-256 of the downloaded file |
-| `XRAY_LOCATION_ASSET` | the core's directory | Geodata directory (`geoip.dat`, `geosite.dat`) |
-| `GEOIP_URL` | — | HTTPS URL for `geoip.dat` |
-| `GEOSITE_URL` | — | HTTPS URL for `geosite.dat` |
+| `XRAY_LOCATION_ASSET` | the core's directory | Xray geodata directory |
+| `GEOIP_URL` | — | Source for this node's `geoip.dat` |
+| `GEOSITE_URL` | — | Source for this node's `geosite.dat` |
 | `ASN_INDEX_PATH` | `/usr/local/share/asn/asn-prefixes.zip` | ASN index for plugin lists |
 | `SNI_VERIFICATION` | `false` | Require the panel-issued SNI even with valid mTLS |
 | `NFTABLES_LOGGING` | `true` | Kernel firewall logging |
@@ -40,7 +40,7 @@ A geocheck started from the panel runs `/usr/local/bin/geocheck`. If it is missi
 
 ## Custom core
 
-The node configuration can name a custom Xray core (`xrayConfig.geodata.core`: URL and SHA-256) and extra data files (`geodata.assets`). A custom core is first validated against the current configuration and only then switched on.
+Set the URL and SHA-256 in `xrayConfig.geodata.core` to use a custom Xray core. The node checks the core against the current configuration before activating it.
 
 The core can also be installed via CLI (`gowave-node core install --repo <owner/repo> --version <tag>`) or via direct HTTPS download URL in the Gowave web panel. When running `gowave-node update`, any custom core is preserved and remains active. With `CUSTOM_CORE_URL` unset, `gowave-node core reset` restores the default managed core.
 
@@ -54,6 +54,33 @@ Run `gowave-node core update` to replace an existing `rw-core.local`, including 
 
 ## Custom geodata
 
-Set `GEOIP_URL` and/or `GEOSITE_URL` to direct HTTPS URLs for the corresponding `.dat` files. Use `XRAY_LOCATION_ASSET` to set the resource directory explicitly. At startup the node downloads missing or empty files from the configured sources and keeps existing nonempty files. Each configured URL takes precedence over a panel asset with the same filename.
+### From an Xray profile
 
-After changing the URL or to refresh the files, run `gowave-node geodata update`, then restart Gowave Node so Xray loads them. The command downloads all configured files before replacing any of them.
+Use a Gowave Node build that includes [commit `b62d4e9`](https://github.com/aaaSaZaN/gowave-node/commit/b62d4e9e881344103fdee399ecdf3951a13b2a13).
+
+Add `geodata.assets` at the top level of the Xray profile JSON in the panel. Set `url` to a direct HTTPS link to a `.dat` or `.dat.gz` file. Set `file` to the destination filename with a `.dat` extension and no directory path. The node decompresses gzip downloads.
+
+```json
+{
+  "geodata": {
+    "assets": [
+      {
+        "file": "custom-geosite.dat",
+        "url": "https://example.com/geodata/custom-geosite.dat.gz"
+      }
+    ]
+  }
+}
+```
+
+Replace the example URL and refer to a group from the file in your routing rules, such as `ext:custom-geosite.dat:example`.
+
+Save the profile and apply it to the relevant nodes. Each node downloads the files before validating the configuration and starting Xray. Profile files take precedence over local files with the same name. The node restores the previous files if validation fails or Xray fails to start.
+
+To fetch a newer file at the same URL, force an Xray restart from the panel.
+
+### Local files from `.env`
+
+To set sources for a single node, put direct HTTPS URLs in `GEOIP_URL` and/or `GEOSITE_URL`. Set `XRAY_LOCATION_ASSET` to choose the directory. When preparing the core, the node downloads missing or empty files and keeps existing nonempty files.
+
+To refresh the local files, including after a URL change, run `gowave-node geodata update && gowave-node restart` as root. The update downloads all files configured in `.env` before replacing them.
