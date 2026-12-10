@@ -6,7 +6,7 @@ import { defineConfig, passthroughImageService } from 'astro/config';
 // Published to GitHub Pages as https://aaasazan.github.io/gowave-docs/.
 // With a custom domain, set `site` to it and remove `base`.
 export default defineConfig({
-	site: 'https://aaasazan.github.io',
+	site: 'https://docs.applonelabs.com',
 	base: '/gowave-docs',
 	image: { service: passthroughImageService() },
 	integrations: [
