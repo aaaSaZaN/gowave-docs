@@ -8,5 +8,8 @@ const { label, value } = Astro.props;
 
 <details class="schema">
 	<summary>{label}</summary>
-	<pre><code>{JSON.stringify(value, null, 2)}</code></pre>
+	<div class="schema-code">
+		<button type="button" data-api-copy="json">Copy JSON</button>
+		<pre><code>{JSON.stringify(value, null, 2)}</code></pre>
+	</div>
 </details>

@@ -3,20 +3,18 @@
 import starlight from '@astrojs/starlight';
 import { defineConfig, passthroughImageService } from 'astro/config';
 
-// Published to GitHub Pages as https://aaasazan.github.io/gowave-docs/.
-// With a custom domain, set `site` to it and remove `base`.
 export default defineConfig({
 	site: 'https://docs.applonelabs.com',
 	base: '/gowave-docs',
+	devToolbar: { enabled: false },
 	image: { service: passthroughImageService() },
 	integrations: [
 		starlight({
 			title: 'Gowave',
 			logo: {
-				light: './src/assets/logo-light.svg',
-				dark: './src/assets/logo-dark.svg',
-				alt: 'Gowave',
-				replacesTitle: true,
+				light: './src/assets/icon-light.svg',
+				dark: './src/assets/icon-dark.svg',
+				alt: '',
 			},
 			defaultLocale: 'root',
 			locales: {
@@ -30,7 +28,11 @@ export default defineConfig({
 			editLink: { baseUrl: 'https://github.com/aaaSaZaN/gowave-docs/edit/main/' },
 			customCss: ['./src/styles/custom.css'],
 			components: {
-				SiteTitle: './src/components/SiteTitle.astro',
+				Header: './src/components/SiteHeader.astro',
+				Hero: './src/components/HomeHero.astro',
+				Sidebar: './src/components/DocsSidebar.astro',
+				PageTitle: './src/components/DocsPageTitle.astro',
+				TableOfContents: './src/components/DocsTableOfContents.astro',
 			},
 			sidebar: [
 				{

@@ -14,9 +14,17 @@ const { lang, showLink = true } = Astro.props;
 const benchmarksHref = `${import.meta.env.BASE_URL.replace(/\/$/, '')}${lang === 'en' ? '/en' : ''}/benchmarks/`;
 const t = (text: { ru: string; en: string }) => text[lang];
 const format = (value: number) =>
-	new Intl.NumberFormat(lang === 'ru' ? 'ru-RU' : 'en-US', { maximumFractionDigits: value < 10 ? 1 : 0 }).format(value);
+	new Intl.NumberFormat(lang === 'ru' ? 'ru-RU' : 'en-US', {
+		maximumFractionDigits: value < 10 ? 1 : 0,
+	}).format(value);
 
-const groups = data.groups.map((group) => {
+// Lead with memory on the home page. The benchmark article shows the full suite.
+const home = showLink;
+const order = ['MiB', 'ms', 'requests/s'];
+const selected = home
+	? [...data.groups].sort((a, b) => order.indexOf(a.unit.en) - order.indexOf(b.unit.en))
+	: data.groups;
+const groups = selected.map((group) => {
 	const max = Math.max(...group.rows.map((row) => row.value));
 	const best = group.higherIsBetter
 		? Math.max(...group.rows.map((row) => row.value))
@@ -32,11 +40,42 @@ const groups = data.groups.map((group) => {
 });
 ---
 
-<section class="bench not-content" aria-label={lang === 'ru' ? 'Бенчмарки' : 'Benchmarks'}>
-	<div class="bench-grid">
-		{
-			groups.map((group) => (
-				<figure class="bench-card">
+<section
+	class:list={['bench not-content', { 'bench-home': home }]}
+	aria-label={lang === 'ru' ? 'Бенчмарки' : 'Benchmarks'}
+>
+	{home && (
+		<header class="bench-intro">
+			<h2>{lang === 'ru' ? 'Сравнение с Remnawave' : 'Gowave vs. Remnawave'}</h2>
+			<p>{lang === 'ru' ? 'Один стенд, Remnawave 3.4.5.' : 'Same test setup, Remnawave 3.4.5.'}</p>
+			<a href={benchmarksHref}>
+				{lang === 'ru' ? 'Методика и результаты →' : 'Methodology and results →'}
+			</a>
+		</header>
+	)}
+	<div class="bench-chart">
+		{home && (
+			<fieldset class="bench-switch" hidden>
+				<legend>{lang === 'ru' ? 'Показатель' : 'Metric'}</legend>
+				<div class="bench-options">
+					{groups.map((group, index) => (
+						<label>
+							<input type="radio" name="home-benchmark" value={index} checked={index === 0} />
+							<span>
+								{group.unit.en === 'MiB' ? (lang === 'ru' ? 'Память' : 'Memory') : t(group.title)}
+							</span>
+						</label>
+					))}
+				</div>
+			</fieldset>
+		)}
+		<div class="bench-grid">
+			{groups.map((group, index) => (
+				<figure
+					class="bench-card"
+					data-home-metric={home ? index : undefined}
+					hidden={home && index > 0}
+				>
 					<figcaption>
 						<span class="bench-title">{t(group.title)}</span>
 						<span class="bench-subtitle">
@@ -53,81 +92,210 @@ const groups = data.groups.map((group) => {
 						</div>
 					))}
 				</figure>
-			))
-		}
+			))}
+		</div>
 	</div>
-	<p class="bench-note">
-		{t(data.note)}{' '}
-		{showLink && <a href={benchmarksHref}>{lang === 'ru' ? 'Методика и все результаты →' : 'Methodology and full results →'}</a>}
-	</p>
+	{!home && <p class="bench-note">{t(data.note)}</p>}
 </section>
 
 <style>
-	.bench {
-		margin-block: 1rem 2.5rem;
-	}
-	.bench-grid {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
-		gap: 1rem;
-	}
-	.bench-card {
-		margin: 0;
-		padding: 1rem 1.25rem 1.1rem;
-		border: 1px solid var(--sl-color-gray-5);
-		border-radius: 0.75rem;
-		background: var(--sl-color-bg-nav);
-	}
-	figcaption {
-		display: flex;
-		flex-direction: column;
-		gap: 0.15rem;
-		margin-bottom: 0.85rem;
-	}
-	.bench-title {
-		font-weight: 600;
-		color: var(--sl-color-white);
-	}
-	.bench-subtitle {
-		font-size: var(--sl-text-xs);
-		color: var(--sl-color-gray-3);
-	}
-	.bench-row {
-		display: grid;
-		grid-template-columns: 6.5rem 1fr auto;
+.bench {
+	margin-block: 1rem 2.5rem;
+}
+.bench-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+	gap: 1rem;
+}
+.bench-card {
+	margin: 0;
+	padding: 1rem 1.25rem 1.1rem;
+	border: 1px solid var(--sl-color-gray-5);
+	border-radius: 0.75rem;
+	background: var(--sl-color-bg-nav);
+}
+figcaption {
+	display: flex;
+	flex-direction: column;
+	gap: 0.15rem;
+	margin-bottom: 0.85rem;
+}
+.bench-title {
+	font-weight: 600;
+	color: var(--sl-color-white);
+}
+.bench-subtitle {
+	font-size: var(--sl-text-xs);
+	color: var(--sl-color-gray-3);
+}
+.bench-row {
+	display: grid;
+	grid-template-columns: 6.5rem 1fr auto;
+	align-items: center;
+	gap: 0.6rem;
+	margin-top: 0.45rem;
+	font-size: var(--sl-text-sm);
+	color: var(--sl-color-gray-2);
+}
+.bench-track {
+	height: 0.7rem;
+	border-radius: 999px;
+	background: var(--sl-color-gray-6);
+	overflow: hidden;
+}
+.bench-bar {
+	display: block;
+	height: 100%;
+	border-radius: inherit;
+	background: var(--sl-color-gray-4);
+}
+.bench-row--best {
+	color: var(--sl-color-white);
+	font-weight: 600;
+}
+.bench-row--best .bench-bar {
+	background: var(--sl-color-accent);
+}
+.bench-value {
+	font-variant-numeric: tabular-nums;
+	min-width: 4.5rem;
+	text-align: right;
+}
+.bench-note {
+	margin-top: 0.9rem;
+	font-size: var(--sl-text-xs);
+	color: var(--sl-color-gray-3);
+}
+.bench-home {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 1.5rem;
+	margin: 0;
+	padding: clamp(1rem, 3vw, 2rem) 0;
+	border-block: 1px solid var(--home-outline);
+}
+
+@media (min-width: 62rem) {
+	.bench-home {
+		grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.65fr);
 		align-items: center;
-		gap: 0.6rem;
-		margin-top: 0.45rem;
-		font-size: var(--sl-text-sm);
-		color: var(--sl-color-gray-2);
+		gap: clamp(2rem, 5vw, 5rem);
 	}
-	.bench-track {
-		height: 0.7rem;
-		border-radius: 999px;
-		background: var(--sl-color-gray-6);
-		overflow: hidden;
-	}
-	.bench-bar {
-		display: block;
-		height: 100%;
-		border-radius: inherit;
-		background: var(--sl-color-gray-4);
-	}
-	.bench-row--best {
-		color: var(--sl-color-white);
-		font-weight: 600;
-	}
-	.bench-row--best .bench-bar {
-		background: var(--sl-color-accent);
-	}
-	.bench-value {
-		font-variant-numeric: tabular-nums;
-		min-width: 4.5rem;
-		text-align: right;
-	}
-	.bench-note {
-		margin-top: 0.9rem;
-		font-size: var(--sl-text-xs);
-		color: var(--sl-color-gray-3);
-	}
+}
+
+.bench-intro h2 {
+	max-width: 17ch;
+	margin: 0;
+	color: var(--sl-color-white);
+	font-size: clamp(1.7rem, 3vw, 2.45rem);
+	letter-spacing: -0.035em;
+	line-height: 1.14;
+	text-wrap: balance;
+}
+
+.bench-intro p {
+	margin: 0.7rem 0 0.3rem;
+	color: var(--sl-color-gray-2);
+	font-size: var(--sl-text-sm);
+}
+
+.bench-intro a {
+	color: var(--sl-color-text-accent);
+	font-size: var(--sl-text-sm);
+	text-underline-offset: 0.19em;
+}
+
+.bench-home .bench-chart {
+	min-width: 0;
+	padding: clamp(0.85rem, 2vw, 1.45rem);
+	border: 1px solid var(--sl-color-gray-5);
+	border-radius: var(--gowave-radius);
+	background: color-mix(in srgb, var(--sl-color-bg-nav) 91%, transparent);
+}
+
+.bench-home .bench-card {
+	padding: 0;
+	border: 0;
+	background: transparent;
+}
+
+.bench-switch {
+	margin: 0 0 1rem;
+	padding: 0;
+	border: 0;
+	min-inline-size: 0;
+}
+
+.bench-switch legend {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.bench-options {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.35rem;
+}
+
+.bench-options label {
+	position: relative;
+}
+
+.bench-options input {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	opacity: 0;
+	cursor: pointer;
+}
+
+.bench-options label span {
+	display: flex;
+	min-height: 2.5rem;
+	align-items: center;
+	padding: 0.35rem 0.65rem;
+	border: 1px solid var(--sl-color-gray-5);
+	border-radius: var(--gowave-radius);
+	color: var(--sl-color-gray-1);
+	font-size: var(--sl-text-sm);
+	font-weight: 650;
+}
+
+.bench-options input:checked + span {
+	border-color: var(--sl-color-accent);
+	background: var(--sl-color-accent-low);
+	color: var(--sl-color-accent-high);
+}
+
+.bench-options input:focus-visible + span {
+	outline: 2px solid var(--sl-color-accent);
+	outline-offset: 2px;
+}
+
+.bench-home .bench-title {
+	font-size: clamp(1.12rem, 2vw, 1.45rem);
+	letter-spacing: -0.035em;
+	line-height: 1.12;
+	text-wrap: balance;
+}
+
+.bench-home .bench-row {
+	grid-template-columns: 6rem minmax(0, 1fr) clamp(2.6rem, 7vw, 4.65rem);
+	margin-top: 0.6rem;
+}
+
+.bench-home .bench-value {
+	min-width: 2.3rem;
+	font-size: clamp(1rem, 2.2vw, 1.35rem);
+}
+
+.bench-home .bench-row--best .bench-bar {
+	background: linear-gradient(90deg, var(--sl-color-accent), var(--sl-color-accent-high));
+}
 </style>

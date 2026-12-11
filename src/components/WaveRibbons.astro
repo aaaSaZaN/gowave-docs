@@ -1,0 +1,93 @@
+---
+interface Props {
+	placement: 'hero' | 'article' | 'toc';
+}
+
+const { placement } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<img
+	class:list={['wave-scene', placement]}
+	src={`${base}/waves/${placement}.webp`}
+	alt=""
+	decoding="async"
+	data-wave-image={placement}
+>
+
+<script>
+import { waapi } from 'animejs';
+
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
+for (const wave of document.querySelectorAll<HTMLImageElement>('[data-wave-image]')) {
+	void wave.decode().then(
+		() => {
+			wave.setAttribute('data-wave-ready', '');
+			if (motion.matches) return;
+
+			const vertical = wave.dataset.waveImage === 'toc';
+			const entrance = waapi.animate(wave, {
+				clipPath: [vertical ? 'inset(0 0 100% 0)' : 'inset(0 100% 0 0)', 'inset(0 0 0 0)'],
+				opacity: [0.25, 1],
+				duration: vertical ? 850 : 1100,
+				ease: 'inOutSine',
+				onComplete: () => finish(),
+			});
+			const finish = () => {
+				entrance.revert();
+				motion.removeEventListener('change', finish);
+				window.removeEventListener('pagehide', finish);
+			};
+			motion.addEventListener('change', finish, { once: true });
+			window.addEventListener('pagehide', finish, { once: true });
+		},
+		() => wave.removeAttribute('data-wave-image'),
+	);
+}
+</script>
+
+<style>
+.wave-scene {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	max-width: none;
+	object-fit: fill;
+	pointer-events: none;
+}
+
+.wave-scene.hero {
+	height: 100%;
+}
+
+.wave-scene.article {
+	z-index: -1;
+	height: min(100%, 52rem);
+}
+
+.wave-scene.toc {
+	z-index: -1;
+	inset: -1.6rem -0.5rem auto auto;
+	width: min(78%, 12rem);
+	height: max(115%, 28rem);
+}
+
+@media (max-width: 40rem) {
+	.wave-scene.hero {
+		width: 155%;
+		left: -30%;
+	}
+}
+
+@media screen and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+	.wave-scene[data-wave-image]:not([data-wave-ready]) {
+		opacity: 0;
+	}
+}
+
+@media print {
+	.wave-scene {
+		display: none;
+	}
+}
+</style>

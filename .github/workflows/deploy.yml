@@ -31,9 +31,13 @@ jobs:
       - run: bun run test
       - run: bun run build
       - run: bun run check:build
+      - name: Stage site under /gowave-docs/
+        run: |
+          mkdir -p pages
+          mv dist pages/gowave-docs
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: dist
+          path: pages
 
   deploy:
     needs: build

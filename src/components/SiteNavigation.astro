@@ -1,0 +1,69 @@
+---
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+interface Props {
+	stacked?: boolean;
+	api?: boolean;
+}
+
+const { stacked = false, api = false } = Astro.props;
+const route = api ? undefined : Astro.locals.starlightRoute;
+const english = api || route?.lang === 'en';
+const root = english ? `${base}/en` : base;
+const isBenchmarks = /^(en\/)?benchmarks$/.test(route?.entry.id ?? '');
+const links = [
+	{
+		label: english ? 'Docs' : 'Документация',
+		href: `${root}/overview/quick-start/`,
+		active: Boolean(route?.hasSidebar && !isBenchmarks),
+	},
+	{
+		label: english ? 'Benchmarks' : 'Бенчмарки',
+		href: `${root}/benchmarks/`,
+		active: isBenchmarks,
+	},
+	{ label: 'API', href: `${base}/api/`, active: api },
+];
+---
+
+<nav
+	class:list={['site-links', { stacked }]}
+	aria-label={english ? 'Main navigation' : 'Основная навигация'}
+>
+	{links.map(({ label, href, active }) => (
+		<a href={href} aria-current={active ? 'location' : undefined}>
+			{label}
+		</a>
+	))}
+</nav>
+
+<style>
+.site-links {
+	display: flex;
+	align-items: center;
+	gap: 0.25rem;
+}
+
+.stacked {
+	align-items: stretch;
+	flex-direction: column;
+}
+
+a {
+	display: flex;
+	min-height: 2.75rem;
+	align-items: center;
+	padding: 0.4rem 0.65rem;
+	border-radius: var(--gowave-radius);
+	color: var(--gw-muted);
+	font-size: 0.9rem;
+	font-weight: 650;
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+a:hover,
+a[aria-current="location"] {
+	background: var(--gw-accent-soft);
+	color: var(--gw-accent-text);
+}
+</style>

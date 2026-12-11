@@ -1,0 +1,20 @@
+---
+import TableOfContents from '@astrojs/starlight/components/TableOfContents.astro';
+import WaveRibbons from './WaveRibbons.astro';
+---
+
+<div class="docs-toc">
+	<WaveRibbons placement="toc" />
+	<TableOfContents />
+</div>
+
+<style>
+.docs-toc {
+	position: relative;
+	isolation: isolate;
+}
+
+.docs-toc :global(starlight-toc a:not([aria-current="true"])) {
+	color: var(--gw-text);
+}
+</style>

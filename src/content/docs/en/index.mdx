@@ -1,15 +1,16 @@
 ---
 title: Gowave
-description: "The Remnawave backend in Go: 17× less memory, ready in 0.2 seconds, the same API."
+description: "A Go backend for the Remnawave panel. The familiar web interface and a compatible API. Deploy with SQLite or PostgreSQL."
 template: splash
 hero:
-  tagline: The Remnawave backend, rewritten in Go. The same API and web interface, with 17× less memory and several times the requests per second.
+  title: A modern proxy management panel built in Go
+  tagline: The familiar web interface and a compatible API. Deploy with SQLite or PostgreSQL.
   actions:
-    - text: Install
+    - text: Install on a server
       link: /gowave-docs/en/overview/quick-start/
       icon: right-arrow
-    - text: Benchmarks
-      link: /gowave-docs/en/benchmarks/
+    - text: Migrate from Remnawave
+      link: /gowave-docs/en/migration/remnawave/
       variant: secondary
     - text: GitHub
       link: https://github.com/aaaSaZaN/gowave
@@ -28,16 +29,15 @@ hero:
 ---
 
 import { Card, CardGrid } from '@astrojs/starlight/components';
+import HomeTopics from '../../../components/HomeTopics.astro';
 import BenchBars from '../../../components/BenchBars.astro';
 
 <BenchBars lang="en" />
+<HomeTopics lang="en" />
 
 ## Why Gowave
 
 <CardGrid>
-	<Card title="Lightweight" icon="rocket">
-		A single Go process: about 60 MiB of memory under load versus about 1 GiB for Remnawave. Ready to serve 0.2 seconds after start.
-	</Card>
 	<Card title="Compatible" icon="approve-check">
 		API per `@remnawave/backend-contract`, the Remnawave web interface, `remnawave/node` and the Go node, the subscription page.
 	</Card>
@@ -48,10 +48,6 @@ import BenchBars from '../../../components/BenchBars.astro';
 		The installer sets up HTTPS with Caddy or Nginx and moves your data from Remnawave or PasarGuard.
 	</Card>
 </CardGrid>
-
-```bash
-sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/aaaSaZaN/gowave/main/install.sh)"
-```
 
 [Experimental setup with a node and subscription page](./install/installer/#experimental-setup)
 

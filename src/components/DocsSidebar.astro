@@ -1,0 +1,51 @@
+---
+import Sidebar from '@astrojs/starlight/components/Sidebar.astro';
+import SiteNavigation from './SiteNavigation.astro';
+
+const english = Astro.locals.starlightRoute.lang === 'en';
+---
+
+<div class="mobile-navigation">
+	<SiteNavigation stacked />
+</div>
+<Sidebar />
+<button
+	id="docs-sidebar-toggle"
+	type="button"
+	aria-controls="starlight__sidebar"
+	aria-expanded="true"
+	aria-label={english ? 'Collapse sidebar' : 'Свернуть боковое меню'}
+	title={english ? 'Collapse sidebar' : 'Свернуть боковое меню'}
+	data-expand-label={english ? 'Expand sidebar' : 'Развернуть боковое меню'}
+	hidden
+>
+	<span aria-hidden="true">‹</span>
+</button>
+<div
+	id="docs-sidebar-resize"
+	role="slider"
+	tabindex="0"
+	aria-label={english ? 'Sidebar width' : 'Ширина бокового меню'}
+	aria-controls="starlight__sidebar"
+	aria-valuemin="200"
+	aria-valuemax="300"
+	aria-valuenow="300"
+	hidden
+></div>
+
+<script>
+import '../scripts/docs-sidebar';
+</script>
+
+<style>
+.mobile-navigation {
+	padding-bottom: 0.75rem;
+	border-bottom: 1px solid var(--sl-color-gray-5);
+}
+
+@media (min-width: 50rem) {
+	.mobile-navigation {
+		display: none;
+	}
+}
+</style>

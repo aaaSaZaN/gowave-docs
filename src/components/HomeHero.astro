@@ -1,0 +1,274 @@
+---
+import { Icon } from '@astrojs/starlight/components';
+import wordmark from '../assets/logo-dark.svg?raw';
+import WaveRibbons from './WaveRibbons.astro';
+
+const { entry, lang, siteTitleHref } = Astro.locals.starlightRoute;
+const missing = entry.id === '404';
+const english = lang === 'en';
+const install =
+	'sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/aaaSaZaN/gowave/main/install.sh)"';
+const { title = entry.data.title, actions = [] } = entry.data.hero ?? {};
+---
+
+{missing ? (
+	<section class="gowave-hero" aria-labelledby="_top">
+		<div class="docs-heading">
+			<h1 id="_top">404</h1>
+			<p>{entry.data.hero?.tagline}</p>
+			<div class="hero-actions">
+				<a href={siteTitleHref} class="hero-action primary">
+					{english ? 'Back to Gowave' : 'Вернуться на главную'}
+				</a>
+			</div>
+		</div>
+	</section>
+) : (
+	<section class="gowave-hero" data-gowave-intro aria-labelledby="_top">
+		<div class="hero-field" aria-hidden="true">
+			<WaveRibbons placement="hero" />
+		</div>
+		<div class="hero-copy">
+			<div class="wordmark" aria-hidden="true">
+				<Fragment set:html={wordmark} />
+			</div>
+			<h1 id="_top" data-page-title>
+				{title}
+			</h1>
+			<div class="hero-actions">
+				{actions
+					.filter(({ variant }) => variant !== 'minimal')
+					.map(({ link, text, variant }) => (
+						<a href={link} class:list={['hero-action', { primary: variant !== 'secondary' }]}>
+							{text}
+							{variant !== 'secondary' && <Icon name="right-arrow" />}
+						</a>
+					))}
+			</div>
+			<div class="hero-terminal" data-install-terminal>
+				<div class="terminal-header">
+					<span>{english ? 'Linux server · root access' : 'Linux-сервер · доступ root'}</span>
+					<button
+						type="button"
+						data-install-copy
+						data-copied-label={english ? 'Copied' : 'Скопировано'}
+						data-failed-label={
+							english ? 'Select the command to copy it' : 'Выделите команду для копирования'
+						}
+						hidden
+					>
+						{english ? 'Copy' : 'Скопировать'}
+					</button>
+				</div>
+				<div class="terminal-command">
+					<span class="terminal-prompt" aria-hidden="true">
+						$
+					</span>
+					<div class="terminal-line">
+						<code data-install-source>{install}</code>
+					</div>
+				</div>
+				<span class="terminal-status" data-install-status role="status"></span>
+			</div>
+		</div>
+	</section>
+)}
+
+<script>
+import '../scripts/home-intro';
+</script>
+
+<style>
+.gowave-hero {
+	display: grid;
+	place-items: center;
+	min-height: min(52rem, calc(100svh - var(--sl-nav-height)));
+	padding-block: clamp(2.5rem, 8vh, 6rem);
+	text-align: center;
+}
+
+.hero-field {
+	position: absolute;
+	z-index: -1;
+	inset: 0;
+	inset-inline: calc(50% - 50cqw);
+	overflow: clip;
+	pointer-events: none;
+	max-height: 85rem;
+	background:
+		radial-gradient(
+			ellipse at 10% 12%,
+			color-mix(in srgb, #00a5b7 19%, transparent),
+			transparent 49%
+		),
+		radial-gradient(
+			ellipse at 85% 95%,
+			color-mix(in srgb, #df825f 14%, transparent),
+			transparent 48%
+		);
+}
+
+.hero-copy {
+	position: relative;
+	isolation: isolate;
+	width: min(100%, 44rem);
+}
+
+.gowave-hero h1 {
+	max-width: 32ch;
+	margin: clamp(1.15rem, 3vw, 2rem) auto 0;
+	color: var(--sl-color-gray-1);
+	font-size: clamp(1.15rem, 2.45vw, 1.65rem);
+	font-weight: 550;
+	line-height: 1.35;
+	text-wrap: balance;
+}
+
+.wordmark {
+	position: relative;
+	display: block;
+	width: min(100%, 37rem);
+	margin-inline: auto;
+	aspect-ratio: 4018 / 830;
+}
+
+.wordmark :global(svg) {
+	display: block;
+	width: 100%;
+	height: auto;
+	overflow: visible;
+}
+
+:global([data-theme="light"]) .wordmark :global([fill="#e5f4f9"]) {
+	fill: #133f5c;
+}
+
+.hero-actions {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 0.75rem;
+	margin-top: 1.4rem;
+}
+
+.hero-action {
+	display: inline-flex;
+	min-height: 3rem;
+	align-items: center;
+	justify-content: center;
+	gap: 0.65rem;
+	padding: 0.55rem 1.15rem;
+	border: 1px solid var(--sl-color-gray-5);
+	border-radius: var(--gowave-radius);
+	background: var(--sl-color-bg-nav);
+	color: var(--sl-color-white);
+	font-size: 0.94rem;
+	font-weight: 650;
+	text-decoration: none;
+}
+
+.primary {
+	border-color: var(--gowave-button);
+	background: var(--gowave-button);
+	color: var(--gowave-button-text);
+}
+
+.hero-action:hover {
+	border-color: var(--sl-color-accent);
+}
+
+.hero-terminal {
+	position: relative;
+	margin-top: clamp(1.75rem, 5vh, 3rem);
+	overflow: hidden;
+	border: 1px solid var(--home-outline);
+	border-radius: var(--gowave-radius);
+	background: color-mix(in srgb, var(--sl-color-bg-nav) 91%, transparent);
+	text-align: start;
+}
+
+.terminal-header {
+	display: flex;
+	min-height: 2.75rem;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.6rem;
+	padding-inline: clamp(0.65rem, 2vw, 1rem);
+	border-bottom: 1px solid var(--sl-color-gray-5);
+	color: var(--sl-color-gray-2);
+	font-size: var(--sl-text-sm);
+}
+
+.terminal-header button {
+	min-height: 2rem;
+	padding: 0.2rem 0.55rem;
+	border: 0;
+	border-radius: 0.275rem;
+	background: transparent;
+	color: var(--sl-color-text-accent);
+	font: inherit;
+	cursor: pointer;
+}
+
+.terminal-header button:hover {
+	background: var(--sl-color-accent-low);
+}
+
+.terminal-command {
+	display: flex;
+	gap: 0.65rem;
+	padding: 0.85rem clamp(0.65rem, 2vw, 1rem);
+	color: var(--sl-color-white);
+	font-family: var(--sl-font-mono);
+	font-size: 0.875rem;
+	line-height: 1.65;
+}
+
+.terminal-prompt {
+	color: var(--sl-color-text-accent);
+}
+
+.terminal-line {
+	display: grid;
+	min-width: 0;
+}
+
+.terminal-line code {
+	grid-area: 1 / 1;
+	overflow-wrap: anywhere;
+	font: inherit;
+}
+
+.terminal-status {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+	.hero-action {
+		transition:
+			transform 140ms ease,
+			border-color 140ms ease;
+	}
+
+	.hero-action:hover {
+		transform: translateY(-2px);
+	}
+
+	.hero-action:active {
+		transform: translateY(0);
+	}
+}
+
+@media (max-width: 30rem) {
+	.hero-actions {
+		flex-direction: column;
+		max-width: 18rem;
+		margin-inline: auto;
+	}
+}
+</style>

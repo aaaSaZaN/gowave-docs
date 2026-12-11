@@ -1,0 +1,120 @@
+---
+import WaveRibbons from './WaveRibbons.astro';
+
+const { entry, lang, siteTitleHref, sidebar, headings, hasSidebar } = Astro.locals.starlightRoute;
+const english = lang === 'en';
+
+function sectionPath(entries: typeof sidebar): string[] | undefined {
+	for (const item of entries) {
+		if (item.type === 'link') {
+			if (item.isCurrent) return [];
+			continue;
+		}
+		const path = sectionPath(item.entries);
+		if (path) return [item.label, ...path];
+	}
+}
+
+const sections = sectionPath(sidebar) ?? [];
+const migration = /^(en\/)?migration\/remnawave$/.test(entry.id);
+const destinations = migration ? headings.filter(({ depth }) => depth === 2) : [];
+---
+
+{hasSidebar && <WaveRibbons placement="article" />}
+<div class="docs-heading">
+	{hasSidebar && (
+		<nav aria-label={english ? 'Article location' : 'Путь к статье'}>
+			<ol>
+				<li>
+					<a href={siteTitleHref}>Gowave</a>
+				</li>
+				{sections.map((section) => (
+					<li>
+						<span>{section}</span>
+					</li>
+				))}
+			</ol>
+		</nav>
+	)}
+	<h1 id="_top">{entry.data.title}</h1>
+	{hasSidebar && entry.data.description && <p>{entry.data.description}</p>}
+	{destinations.length > 0 && (
+		<nav class="docs-destinations" aria-label={english ? 'Target database' : 'Целевая база данных'}>
+			{destinations.map(({ slug, text }) => (
+				<a href={`#${slug}`}>
+					{text} <span aria-hidden="true">↓</span>
+				</a>
+			))}
+		</nav>
+	)}
+</div>
+
+<style>
+.docs-heading nav ol {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.3rem 0.6rem;
+	margin: 0 0 1rem;
+	padding: 0;
+	color: var(--gw-muted);
+	font-size: 0.84rem;
+	list-style: none;
+}
+
+.docs-heading nav li + li::before {
+	margin-inline-end: 0.6rem;
+	color: var(--gw-accent);
+	content: "›";
+}
+
+.docs-heading :where(nav) a {
+	color: var(--gw-accent-text);
+	text-decoration: none;
+}
+
+.docs-heading :where(nav) a:hover {
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+}
+
+.docs-heading h1 {
+	margin: 0;
+	color: var(--gw-heading);
+	font-size: clamp(2.15rem, 4vw, 3.35rem);
+	font-weight: 720;
+	letter-spacing: -0.045em;
+	line-height: 1.1;
+	overflow-wrap: anywhere;
+	text-wrap: balance;
+}
+
+.docs-heading p {
+	max-width: 58ch;
+	margin: 0.75rem 0 0;
+	color: var(--gw-muted);
+	font-size: clamp(0.98rem, 1.8vw, 1.125rem);
+	line-height: 1.6;
+}
+
+.docs-destinations {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.55rem;
+	margin-top: 1.25rem;
+}
+
+.docs-destinations a {
+	display: inline-flex;
+	min-height: 2.75rem;
+	align-items: center;
+	gap: 0.6rem;
+	padding: 0.35rem 0.75rem;
+	border: 1px solid var(--gw-border);
+	border-radius: var(--gowave-radius);
+	background: var(--gw-surface);
+}
+
+.docs-destinations a:hover {
+	border-color: var(--gw-accent);
+}
+</style>

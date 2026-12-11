@@ -1,0 +1,36 @@
+:root {
+	--gowave-radius: 0.5rem;
+	--gowave-glow: #103449;
+	--gowave-button: #65daf0;
+	--gowave-button-text: #071b25;
+	--gw-heading: #e5f4f9;
+	--gw-text: #d3e6ee;
+	--gw-muted: #acbfcb;
+	--gw-quiet: #92acbd;
+	--gw-border-strong: #496376;
+	--gw-border: #274152;
+	--gw-surface: #132735;
+	--gw-bg: #0a1620;
+	--gw-accent-soft: #123849;
+	--gw-accent: #45bdd5;
+	--gw-accent-text: #81dff1;
+	--gw-code: #172e3e;
+}
+
+:root[data-theme="light"] {
+	--gowave-glow: #d4f1f8;
+	--gowave-button: #075874;
+	--gowave-button-text: #f1fbff;
+	--gw-heading: #123044;
+	--gw-text: #213e50;
+	--gw-muted: #335263;
+	--gw-quiet: #476476;
+	--gw-border-strong: #8097a4;
+	--gw-border: #c5dbe5;
+	--gw-surface: #e1eff5;
+	--gw-bg: #f8fcfe;
+	--gw-accent-soft: #d6edf5;
+	--gw-accent: #006887;
+	--gw-accent-text: #075874;
+	--gw-code: #e1eff5;
+}

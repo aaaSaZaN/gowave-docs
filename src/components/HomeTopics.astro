@@ -1,0 +1,122 @@
+---
+interface Props {
+	lang: 'ru' | 'en';
+}
+
+const { lang } = Astro.props;
+const en = lang === 'en';
+const root = import.meta.env.BASE_URL.replace(/\/$/, '') + (en ? '/en' : '');
+const topics = [
+	{
+		label: en ? 'Panel' : 'Панель',
+		description: en
+			? 'Create an Xray profile and add a user.'
+			: 'Создайте профиль Xray и добавьте пользователя.',
+		path: 'overview/quick-start',
+	},
+	{
+		label: en ? 'Node' : 'Нода',
+		description: en
+			? 'The node applies the profile and handles client traffic.'
+			: 'Нода применяет профиль и пропускает трафик клиентов.',
+		path: 'install/node/install',
+	},
+	{
+		label: en ? 'Subscription' : 'Подписка',
+		description: en
+			? 'The user imports the subscription link into their client.'
+			: 'Пользователь добавляет ссылку подписки в свой клиент.',
+		path: 'install/subscription-page',
+	},
+];
+---
+
+<section class="home-workflow not-content" aria-labelledby="home-workflow-title">
+	<h2 id="home-workflow-title">
+		{en ? 'From panel to first connection' : 'От панели до первого подключения'}
+	</h2>
+	<ol class="home-topics">
+		{topics.map(({ label, description, path }) => (
+			<li>
+				<a href={`${root}/${path}/`}>
+					<span class="topic-title">
+						{label}
+						<span aria-hidden="true">↗</span>
+					</span>
+					<span class="topic-description">{description}</span>
+				</a>
+			</li>
+		))}
+	</ol>
+</section>
+
+<style>
+.home-workflow {
+	margin-block: clamp(2rem, 5vw, 4.5rem);
+}
+
+.home-workflow h2 {
+	max-width: 24ch;
+	margin: 0 0 1.25rem;
+	color: var(--sl-color-white);
+	font-size: clamp(1.75rem, 3.5vw, 2.45rem);
+	letter-spacing: -0.035em;
+	line-height: 1.15;
+	text-wrap: balance;
+}
+
+.home-topics {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+	gap: 0.75rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.home-topics a {
+	display: grid;
+	min-height: 100%;
+	gap: 0.35rem;
+	padding: 1.1rem 1.15rem;
+	border: 1px solid var(--home-outline);
+	background: color-mix(in srgb, var(--sl-color-bg-nav) 82%, transparent);
+	border-radius: var(--gowave-radius);
+	color: var(--sl-color-white);
+	text-decoration: none;
+}
+
+.topic-title {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 0.5rem;
+	font-weight: 680;
+}
+
+.topic-title span {
+	color: var(--sl-color-text-accent);
+}
+
+.topic-description {
+	color: var(--sl-color-gray-2);
+	font-size: var(--sl-text-sm);
+}
+
+.home-topics a:hover {
+	border-color: var(--sl-color-accent);
+	background: var(--sl-color-accent-low);
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+	.home-topics a {
+		transition:
+			translate 140ms ease,
+			border-color 140ms ease;
+	}
+
+	.home-topics a:hover {
+		translate: 0 -2px;
+	}
+}
+</style>

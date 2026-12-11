@@ -2,6 +2,8 @@
 import document from '../../../public/api/openapi.json';
 import ApiDescription from '../../components/ApiDescription.astro';
 import ApiSchema from '../../components/ApiSchema.astro';
+import HeaderWaves from '../../components/HeaderWaves.astro';
+import SiteNavigation from '../../components/SiteNavigation.astro';
 import { groupOperations } from '../../lib/openapi';
 import '../../styles/api.css';
 
@@ -11,6 +13,9 @@ const groups = groupOperations(document).map((group) => ({
 }));
 const count = groups.reduce((total, group) => total + group.operations.length, 0);
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const methods = [
+	...new Set(groups.flatMap((group) => group.operations.map((entry) => entry.method))),
+];
 ---
 
 <!doctype html>
@@ -23,35 +28,87 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 			content="Gowave API endpoints, authentication, request bodies and response schemas."
 		>
 		<title>Gowave API</title>
+		<script is:inline>
+		let theme = null;
+		try {
+			theme = localStorage.getItem('starlight-theme');
+		} catch {
+			// Fall back to the system preference when storage is disabled.
+		}
+		document.documentElement.dataset.theme =
+			theme === 'light' || theme === 'dark'
+				? theme
+				: matchMedia('(prefers-color-scheme: light)').matches
+					? 'light'
+					: 'dark';
+		</script>
 		<link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml">
 	</head>
 	<body>
 		<a class="skip-link" href="#reference">Skip to API reference</a>
-		<header>
-			<a class="brand" href={`${base}/`}>Gowave <span>API</span></a>
-			<nav aria-label="Documentation">
-				<a href={`${base}/`}>Документация</a>
-				<a href={`${base}/en/`}>English docs</a>
-				<a href={`${base}/api/openapi.json`} download>OpenAPI JSON ↓</a>
-			</nav>
+		<header class="api-topbar">
+			<HeaderWaves />
+			<div class="api-topbar-inner">
+				<a class="brand" href={`${base}/`}>
+					<img src={`${base}/favicon.svg`} width="34" height="34" alt="">
+					Gowave
+				</a>
+				<SiteNavigation api />
+				<div class="api-top-actions">
+					<a href={`${base}/overview/quick-start/`} lang="ru">Русская документация</a>
+					<label class="api-theme" hidden>
+						<span class="visually-hidden">Color theme</span>
+						<select id="api-theme">
+							<option value="">System theme</option>
+							<option value="light">Light theme</option>
+							<option value="dark">Dark theme</option>
+						</select>
+					</label>
+				</div>
+			</div>
 		</header>
 		<div class="layout">
-			<aside aria-label="API endpoints">
-				<label for="api-search">Search endpoints</label>
-				<input
-					id="api-search"
-					type="search"
-					placeholder="Method, path or description"
-					autocomplete="off"
+			<aside class="api-sidebar" aria-label="API endpoints">
+				<div class="api-filters">
+					<label for="api-search" hidden>Find an endpoint</label>
+					<div class="api-search-row" hidden>
+						<input id="api-search" type="search" placeholder="Path or keyword" autocomplete="off">
+						<select id="api-method" aria-label="HTTP method">
+							<option value="">All methods</option>
+							{methods.map((method) => <option value={method}>{method}</option>)}
+						</select>
+					</div>
+					<div class="api-filter-status">
+						<p id="result-count" role="status">{count} endpoints</p>
+						<button type="button" id="api-reset" hidden>Clear</button>
+					</div>
+				</div>
+				<button
+					type="button"
+					id="api-index-toggle"
+					aria-controls="api-index"
+					aria-expanded="false"
+					hidden
 				>
-				<p id="result-count" role="status" aria-live="polite">{count} endpoints</p>
-				<nav aria-label="API groups">
+					Browse endpoint groups <span aria-hidden="true">⌄</span>
+				</button>
+				<nav id="api-index" aria-label="API groups">
+					<a class="api-index-link" href="#authentication">Authentication</a>
+
 					{groups.map((group, index) => (
-						<div data-nav-group={`group-${index}`}>
-							<a class="group-link" href={`#group-${index}`}>
-								{group.title}
-							</a>
+						<details class="nav-group" data-nav-group={`group-${index}`}>
+							<summary>
+								<span>{group.title}</span>
+								<span class="group-count" data-nav-count>
+									{group.operations.length}
+								</span>
+							</summary>
 							<ul>
+								<li>
+									<a class="group-link" href={`#group-${index}`}>
+										Group overview <span aria-hidden="true">↗</span>
+									</a>
+								</li>
 								{group.operations.map((operation) => (
 									<li data-nav-operation={operation.id}>
 										<a href={`#${encodeURIComponent(operation.id)}`} title={operation.summary}>
@@ -63,23 +120,28 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 									</li>
 								))}
 							</ul>
-						</div>
+						</details>
 					))}
+					<a class="api-index-link" href="#schemas-heading">Shared schemas</a>
 				</nav>
 			</aside>
 			<main id="reference">
 				<div class="intro">
-					<p class="eyebrow">Contract {document.info.version}</p>
 					<h1>{document.info.title}</h1>
 					<ApiDescription text={document.info.description} />
-					<h2>Authentication</h2>
-					<p>
-						Send requests to your panel at <code>https://&lt;panel domain&gt;/api/…</code>. Each
-						endpoint lists its authentication requirements.
-					</p>
-					<ApiSchema label="Security schemes" value={document.components.securitySchemes} />
+					<div class="api-contract">
+						<span>Contract {document.info.version}</span>
+						<a class="api-download" href={`${base}/api/openapi.json`} download
+							>Download OpenAPI JSON <span aria-hidden="true">↓</span></a
+						>
+					</div>
 				</div>
-				<p id="no-results" hidden>No endpoints match this search.</p>
+				<section id="authentication" class="api-auth" aria-labelledby="authentication-heading">
+					<h2 id="authentication-heading">Authentication</h2>
+					<p>Open an endpoint to see which authentication scheme it requires.</p>
+					<ApiSchema label="Security schemes" value={document.components.securitySchemes} />
+				</section>
+				<p id="no-results" hidden>No endpoints match these filters.</p>
 				{groups.map((group, index) => (
 					<section id={`group-${index}`} data-api-group aria-labelledby={`heading-${index}`}>
 						<h2 id={`heading-${index}`}>{group.title}</h2>
@@ -90,18 +152,24 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 								id={operation.id}
 								data-operation
 								data-search={operation.searchText}
+								data-method={operation.method}
 							>
 								<summary>
 									<span class="method" data-method={operation.method}>
 										{operation.method}
 									</span>
-									<code>{operation.path}</code>
+									<code class="operation-path">{operation.path}</code>
 									<span class="summary">{operation.summary ?? operation.operationId}</span>
 								</summary>
 								<div class="operation-body">
-									<a class="permalink" href={`#${encodeURIComponent(operation.id)}`}>
-										Permalink ↗
-									</a>
+									<div class="operation-actions">
+										<a class="permalink" href={`#${encodeURIComponent(operation.id)}`}>
+											Permalink ↗
+										</a>
+										<button type="button" data-api-copy="link">
+											Copy link
+										</button>
+									</div>
 									{operation.deprecated && <p class="deprecated">Deprecated endpoint</p>}
 									{operation.description && <ApiDescription text={operation.description} />}
 									{operation.security.length > 0 ? (
@@ -135,6 +203,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 				</section>
 			</main>
 		</div>
+		<span class="visually-hidden" id="api-copy-status" role="status"></span>
 		<script>
 		import '../../scripts/api-search';
 		</script>
