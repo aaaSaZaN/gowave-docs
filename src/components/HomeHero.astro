@@ -1,5 +1,9 @@
 ---
 import { Icon } from '@astrojs/starlight/components';
+import Anthropic from '../assets/brands/anthropic.svg';
+import Google from '../assets/brands/google.svg';
+import Microsoft from '../assets/brands/microsoft.svg';
+import OpenAI from '../assets/brands/openai.svg';
 import wordmark from '../assets/logo-dark.svg?raw';
 import WaveRibbons from './WaveRibbons.astro';
 
@@ -9,6 +13,14 @@ const english = lang === 'en';
 const install =
 	'sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/aaaSaZaN/gowave/main/install.sh)"';
 const { title = entry.data.title, actions = [] } = entry.data.hero ?? {};
+
+// Brand marks from Simple Icons v11 (https://github.com/simple-icons/simple-icons).
+const brands = [
+	{ name: 'Google', Logo: Google },
+	{ name: 'Microsoft', Logo: Microsoft },
+	{ name: 'OpenAI', Logo: OpenAI },
+	{ name: 'Anthropic', Logo: Anthropic },
+];
 ---
 
 {missing ? (
@@ -69,6 +81,19 @@ const { title = entry.data.title, actions = [] } = entry.data.hero ?? {};
 					</div>
 				</div>
 				<span class="terminal-status" data-install-status role="status"></span>
+			</div>
+			<div class="hero-brands">
+				<p>
+					{english ? 'Trusted by people who did not trust' : 'Нам доверяют те, кто не доверяет'}
+				</p>
+				<ul>
+					{brands.map(({ name, Logo }) => (
+						<li>
+							<Logo class="brand-mark" aria-hidden="true" />
+							{name}
+						</li>
+					))}
+				</ul>
 			</div>
 		</div>
 	</section>
@@ -248,6 +273,42 @@ import '../scripts/home-intro';
 	white-space: nowrap;
 }
 
+.hero-brands {
+	margin-block-start: clamp(2rem, 6vh, 3.5rem);
+}
+
+.hero-brands p {
+	margin: 0;
+	color: var(--sl-color-gray-3);
+	font-size: var(--sl-text-sm);
+}
+
+.hero-brands ul {
+	display: grid;
+	grid-template-columns: repeat(4, max-content);
+	justify-content: center;
+	gap: 0.75rem clamp(1rem, 4vw, 2.25rem);
+	margin: 0.75rem 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.hero-brands li {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.45rem;
+	color: var(--sl-color-gray-2);
+	font-size: clamp(1rem, 2.4vw, 1.3rem);
+	font-weight: 650;
+}
+
+.brand-mark {
+	width: 1.2em;
+	height: 1.2em;
+	fill: currentColor;
+}
+
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
 	.hero-action {
 		transition:
@@ -269,6 +330,10 @@ import '../scripts/home-intro';
 		flex-direction: column;
 		max-width: 18rem;
 		margin-inline: auto;
+	}
+
+	.hero-brands ul {
+		grid-template-columns: repeat(2, max-content);
 	}
 }
 </style>
