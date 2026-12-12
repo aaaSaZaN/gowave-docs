@@ -7,36 +7,35 @@ sidebar:
 
 Репозиторий: [aaaSaZaN/gowave](https://github.com/aaaSaZaN/gowave).
 
-- `backend-go/` - бэкенд на Go (модуль `gowave`).
-- `frontend/` - веб-интерфейс на React, TypeScript и Vite.
+- `backend/` - бэкенд на Go (модуль `gowave`).
+- `frontend/` - веб-интерфейс на Svelte, TypeScript и Vite.
 
 ## Бинарники
 
-Используйте версию Bun из `frontend/package.json` (`packageManager`) и версию Go из `backend-go/go.mod`.
+Используйте версию Bun из `frontend/package.json` (`packageManager`), версию Go из `backend/go.mod` и [just](https://just.systems) для команд сборки.
 
 ```bash
 git clone https://github.com/aaaSaZaN/gowave.git
 cd gowave
 
-# Веб-интерфейс
-cd frontend
-bun install --frozen-lockfile
-bun run editor:download
-bun run build
-bun run editor:compress
-cd ..
+# Зависимости и веб-интерфейс
+just install
+just build-frontend-release
 
 # Бэкенд
-cd backend-go
+cd backend
 CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags="-s -w" -o gowave-linux-amd64 ./cmd/server
 CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -ldflags="-s -w" -o gowave-linux-arm64 ./cmd/server
 ```
+
+Для локальной сборки под текущую платформу достаточно выполнить `just build` из корня репозитория (соберёт `bin/gowave` и `frontend/dist`).
 
 Веб-интерфейс не встраивается в бинарник: панель ищет `frontend/dist` рядом с рабочей папкой.
 
 Без этих флагов бинарник показывает версию, записанную в исходниках, и канал stable. Релизы задают версию, канал и коммит через `-ldflags`:
 
 ```bash
+cd backend
 go build -trimpath -ldflags="-s -w \
   -X gowave/internal/system.AppVersion=v1.2.3 \
   -X gowave/internal/system.Channel=stable \
@@ -61,8 +60,17 @@ docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
 
 ## Проверки
 
+Из корня репозитория:
+
 ```bash
-cd backend-go
+just check
+just test
+```
+
+Или только для бэкенда:
+
+```bash
+cd backend
 go vet ./...
 go test -race -count=1 ./...
 ```

@@ -47,6 +47,11 @@ def main(artifact):
     load_config = full_config["load"]
     rem_image = full_config.get("targets", {}).get("remnawave", {}).get("metadata", {}).get("application", {}).get("image_reference", "")
     rem_ver = rem_image.split(":")[-1] if ":" in rem_image else "3.4.8"
+    rem_log = artifact / "logs/remnawave.log"
+    if rem_log.is_file():
+        match = re.search(r"Remnawave Backend v([0-9]+\.[0-9]+\.[0-9]+)", rem_log.read_text(errors="ignore"))
+        if match:
+            rem_ver = match.group(1)
     runs, seconds = load_config["repetitions"], load_config["duration_seconds"]
     cpus = re.search(r"^CPU\(s\):\s+(\d+)", (artifact / "machine.txt").read_text(), re.M).group(1)
 

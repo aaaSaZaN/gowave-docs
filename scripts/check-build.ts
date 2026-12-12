@@ -6,7 +6,8 @@ import benchmarkData from '../src/data/benchmarks.json';
 import { groupOperations } from '../src/lib/openapi';
 
 const directory = resolve('dist');
-const site = new URL(`${config.base}/`, config.site);
+const base = (config.base ?? '').replace(/\/$/, '');
+const site = new URL(`${base}/`, config.site);
 const files = new Set(await Array.fromAsync(new Bun.Glob('**/*').scan(directory)));
 const pages = new Map<
 	string,
@@ -107,8 +108,8 @@ for (const prefix of ['', 'en/']) {
 	await rewriter.transform(new Response(Bun.file(`${directory}/${prefix}index.html`))).text();
 	assert(intro.parts > 1, `${prefix}index.html: missing the Gowave wordmark paths`);
 	assert.deepEqual(intro.actions, [
-		`${config.base}/${prefix}overview/quick-start/`,
-		`${config.base}/${prefix}migration/remnawave/`,
+		`${base}/${prefix}overview/quick-start/`,
+		`${base}/${prefix}migration/remnawave/`,
 	]);
 	assert.equal(intro.metrics, benchmarkData.groups.length);
 	const memory = benchmarkData.groups.find((group) => group.unit.en === 'MiB');

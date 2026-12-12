@@ -6,7 +6,7 @@ Use the Bun version in `package.json` and Node.js 22.23.4 or newer. Bun manages 
 
 ```bash
 bun install --frozen-lockfile
-bun run dev        # http://localhost:4321/gowave-docs/
+bun run dev        # http://localhost:4321/
 bun run lint
 bun run typecheck
 bun run test

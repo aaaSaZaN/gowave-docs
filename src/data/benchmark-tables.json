@@ -4,17 +4,17 @@
       "workload": "mixed",
       "level": 1,
       "gowave": {
-        "rps": 656.49,
-        "p50": 0.87,
-        "p99": 2.83,
-        "memory": 42.88,
+        "rps": 456.19,
+        "p50": 1.21,
+        "p99": 3.73,
+        "memory": 41.07,
         "passed": true
       },
       "remnawave": {
-        "rps": 294.29,
-        "p50": 2.84,
-        "p99": 5.43,
-        "memory": 999.53,
+        "rps": 243.27,
+        "p50": 3.22,
+        "p99": 7.36,
+        "memory": 1000.0,
         "passed": true
       }
     },
@@ -22,17 +22,17 @@
       "workload": "mixed",
       "level": 8,
       "gowave": {
-        "rps": 1474.06,
-        "p50": 3.89,
-        "p99": 12.99,
-        "memory": 41.09,
+        "rps": 1028.32,
+        "p50": 5.26,
+        "p99": 17.94,
+        "memory": 39.55,
         "passed": true
       },
       "remnawave": {
-        "rps": 590.97,
-        "p50": 11.66,
-        "p99": 26.24,
-        "memory": 956.54,
+        "rps": 457.06,
+        "p50": 14.88,
+        "p99": 32.66,
+        "memory": 987.4,
         "passed": true
       }
     },
@@ -40,377 +40,377 @@
       "workload": "mixed",
       "level": 32,
       "gowave": {
-        "rps": 1580.19,
-        "p50": 16.94,
-        "p99": 51.28,
-        "memory": 42.67,
-        "passed": true
-      },
-      "remnawave": {
-        "rps": 620.02,
-        "p50": 46.47,
-        "p99": 101.46,
-        "memory": 991.99,
-        "passed": true
-      }
-    },
-    {
-      "workload": "mixed",
-      "level": 128,
-      "gowave": {
-        "rps": 1565.39,
-        "p50": 73.03,
-        "p99": 195.94,
-        "memory": 43.71,
-        "passed": true
-      },
-      "remnawave": {
-        "rps": 642.91,
-        "p50": 174.89,
-        "p99": 365.32,
-        "memory": 998.22,
-        "passed": true
-      }
-    },
-    {
-      "workload": "reads",
-      "level": 1,
-      "gowave": {
-        "rps": 730.37,
-        "p50": 0.75,
-        "p99": 2.7,
-        "memory": 32.7,
-        "passed": true
-      },
-      "remnawave": {
-        "rps": 336.08,
-        "p50": 2.65,
-        "p99": 5.35,
-        "memory": 932.49,
-        "passed": true
-      }
-    },
-    {
-      "workload": "reads",
-      "level": 8,
-      "gowave": {
-        "rps": 1789.91,
-        "p50": 3.56,
-        "p99": 10.25,
-        "memory": 43.78,
-        "passed": true
-      },
-      "remnawave": {
-        "rps": 827.23,
-        "p50": 8.74,
-        "p99": 19.38,
-        "memory": 978.14,
-        "passed": true
-      }
-    },
-    {
-      "workload": "reads",
-      "level": 32,
-      "gowave": {
-        "rps": 1920.1,
-        "p50": 14.62,
-        "p99": 40.56,
-        "memory": 43.71,
-        "passed": true
-      },
-      "remnawave": {
-        "rps": 849.53,
-        "p50": 33.71,
-        "p99": 70.95,
-        "memory": 1003.62,
-        "passed": true
-      }
-    },
-    {
-      "workload": "reads",
-      "level": 128,
-      "gowave": {
-        "rps": 1897.94,
-        "p50": 61.72,
-        "p99": 159.07,
-        "memory": 48.4,
-        "passed": true
-      },
-      "remnawave": {
-        "rps": 822.38,
-        "p50": 141.4,
-        "p99": 278.98,
-        "memory": 967.13,
-        "passed": true
-      }
-    },
-    {
-      "workload": "stats",
-      "level": 1,
-      "gowave": {
-        "rps": 1057.12,
-        "p50": 0.77,
-        "p99": 1.63,
-        "memory": 33.01,
-        "passed": true
-      },
-      "remnawave": {
-        "rps": 338.57,
-        "p50": 2.74,
-        "p99": 4.51,
-        "memory": 927.62,
-        "passed": true
-      }
-    },
-    {
-      "workload": "stats",
-      "level": 8,
-      "gowave": {
-        "rps": 5164.97,
-        "p50": 1.26,
-        "p99": 4.16,
-        "memory": 44.62,
-        "passed": true
-      },
-      "remnawave": {
-        "rps": 855.74,
-        "p50": 8.75,
-        "p99": 14.58,
-        "memory": 964.18,
-        "passed": true
-      }
-    },
-    {
-      "workload": "stats",
-      "level": 32,
-      "gowave": {
-        "rps": 7307.28,
-        "p50": 3.61,
-        "p99": 13.07,
-        "memory": 39.93,
-        "passed": true
-      },
-      "remnawave": {
-        "rps": 949.32,
-        "p50": 31.93,
-        "p99": 50.59,
-        "memory": 998.01,
-        "passed": true
-      }
-    },
-    {
-      "workload": "stats",
-      "level": 128,
-      "gowave": {
-        "rps": 7074.27,
-        "p50": 14.28,
-        "p99": 45.19,
-        "memory": 31.01,
-        "passed": true
-      },
-      "remnawave": {
-        "rps": 992.88,
-        "p50": 125.93,
-        "p99": 188.37,
-        "memory": 874.98,
-        "passed": true
-      }
-    },
-    {
-      "workload": "subscriptions",
-      "level": 1,
-      "gowave": {
-        "rps": 717.79,
-        "p50": 0.49,
-        "p99": 1.71,
-        "memory": 39.41,
-        "passed": true
-      },
-      "remnawave": {
-        "rps": 292.88,
-        "p50": 2.36,
-        "p99": 4.07,
-        "memory": 992.07,
-        "passed": true
-      }
-    },
-    {
-      "workload": "subscriptions",
-      "level": 8,
-      "gowave": {
-        "rps": 1639.85,
-        "p50": 2.76,
-        "p99": 10.94,
-        "memory": 48.19,
-        "passed": true
-      },
-      "remnawave": {
-        "rps": 517.88,
-        "p50": 13.27,
-        "p99": 25.81,
-        "memory": 980.27,
-        "passed": true
-      }
-    },
-    {
-      "workload": "subscriptions",
-      "level": 32,
-      "gowave": {
-        "rps": 1607.68,
-        "p50": 14.03,
-        "p99": 58.2,
-        "memory": 47.47,
-        "passed": true
-      },
-      "remnawave": {
-        "rps": 551.36,
-        "p50": 54.78,
-        "p99": 96.66,
-        "memory": 982.62,
-        "passed": true
-      }
-    },
-    {
-      "workload": "subscriptions",
-      "level": 128,
-      "gowave": {
-        "rps": 1659.39,
-        "p50": 58.54,
-        "p99": 220.63,
-        "memory": 49.42,
-        "passed": true
-      },
-      "remnawave": {
-        "rps": 571.04,
-        "p50": 211.14,
-        "p99": 422.29,
-        "memory": 1014.76,
-        "passed": true
-      }
-    },
-    {
-      "workload": "user-detail",
-      "level": 1,
-      "gowave": {
-        "rps": 1375.34,
-        "p50": 0.54,
-        "p99": 1.37,
-        "memory": 37.72,
-        "passed": true
-      },
-      "remnawave": {
-        "rps": 625.77,
-        "p50": 1.39,
-        "p99": 2.42,
-        "memory": 951.71,
-        "passed": true
-      }
-    },
-    {
-      "workload": "user-detail",
-      "level": 8,
-      "gowave": {
-        "rps": 3981.19,
-        "p50": 1.56,
-        "p99": 5.15,
-        "memory": 34.85,
-        "passed": true
-      },
-      "remnawave": {
-        "rps": 1461.95,
-        "p50": 4.99,
-        "p99": 9.25,
-        "memory": 932.05,
-        "passed": true
-      }
-    },
-    {
-      "workload": "user-detail",
-      "level": 32,
-      "gowave": {
-        "rps": 4144.35,
-        "p50": 6.59,
-        "p99": 21.44,
-        "memory": 33.9,
-        "passed": true
-      },
-      "remnawave": {
-        "rps": 1592.45,
-        "p50": 19.16,
-        "p99": 28.66,
-        "memory": 990.65,
-        "passed": true
-      }
-    },
-    {
-      "workload": "user-detail",
-      "level": 128,
-      "gowave": {
-        "rps": 4155.75,
-        "p50": 27.37,
-        "p99": 73.9,
-        "memory": 49.85,
-        "passed": true
-      },
-      "remnawave": {
-        "rps": 1671.11,
-        "p50": 74.39,
-        "p99": 120.14,
-        "memory": 934.17,
-        "passed": true
-      }
-    },
-    {
-      "workload": "user-list",
-      "level": 1,
-      "gowave": {
-        "rps": 364.29,
-        "p50": 1.84,
-        "p99": 3.15,
-        "memory": 36.5,
-        "passed": true
-      },
-      "remnawave": {
-        "rps": 207.72,
-        "p50": 3.94,
-        "p99": 5.88,
-        "memory": 996.12,
-        "passed": true
-      }
-    },
-    {
-      "workload": "user-list",
-      "level": 8,
-      "gowave": {
-        "rps": 798.97,
-        "p50": 7.73,
-        "p99": 19.18,
-        "memory": 35.36,
-        "passed": true
-      },
-      "remnawave": {
-        "rps": 387.46,
-        "p50": 15.53,
-        "p99": 52.43,
-        "memory": 893.25,
-        "passed": true
-      }
-    },
-    {
-      "workload": "user-list",
-      "level": 32,
-      "gowave": {
-        "rps": 834.66,
-        "p50": 34.1,
-        "p99": 80.95,
+        "rps": 1116.22,
+        "p50": 23.06,
+        "p99": 75.82,
         "memory": 41.36,
         "passed": true
       },
       "remnawave": {
-        "rps": 365.28,
-        "p50": 86.8,
-        "p99": 172.4,
-        "memory": 951.53,
+        "rps": 463.16,
+        "p50": 61.88,
+        "p99": 123.56,
+        "memory": 987.13,
+        "passed": true
+      }
+    },
+    {
+      "workload": "mixed",
+      "level": 128,
+      "gowave": {
+        "rps": 1098.11,
+        "p50": 102.77,
+        "p99": 332.78,
+        "memory": 44.16,
+        "passed": true
+      },
+      "remnawave": {
+        "rps": 463.62,
+        "p50": 249.54,
+        "p99": 542.66,
+        "memory": 1002.79,
+        "passed": false
+      }
+    },
+    {
+      "workload": "reads",
+      "level": 1,
+      "gowave": {
+        "rps": 510.41,
+        "p50": 1.09,
+        "p99": 3.89,
+        "memory": 35.87,
+        "passed": true
+      },
+      "remnawave": {
+        "rps": 278.23,
+        "p50": 3.1,
+        "p99": 7.69,
+        "memory": 998.95,
+        "passed": true
+      }
+    },
+    {
+      "workload": "reads",
+      "level": 8,
+      "gowave": {
+        "rps": 1175.74,
+        "p50": 5.29,
+        "p99": 14.92,
+        "memory": 43.42,
+        "passed": true
+      },
+      "remnawave": {
+        "rps": 559.57,
+        "p50": 12.33,
+        "p99": 40.36,
+        "memory": 992.27,
+        "passed": true
+      }
+    },
+    {
+      "workload": "reads",
+      "level": 32,
+      "gowave": {
+        "rps": 1236.76,
+        "p50": 22.61,
+        "p99": 61.03,
+        "memory": 41.37,
+        "passed": true
+      },
+      "remnawave": {
+        "rps": 527.38,
+        "p50": 54.03,
+        "p99": 128.45,
+        "memory": 1002.32,
+        "passed": true
+      }
+    },
+    {
+      "workload": "reads",
+      "level": 128,
+      "gowave": {
+        "rps": 1245.16,
+        "p50": 92.92,
+        "p99": 259.75,
+        "memory": 49.19,
+        "passed": true
+      },
+      "remnawave": {
+        "rps": 529.72,
+        "p50": 213.6,
+        "p99": 546.22,
+        "memory": 983.06,
+        "passed": false
+      }
+    },
+    {
+      "workload": "stats",
+      "level": 1,
+      "gowave": {
+        "rps": 739.38,
+        "p50": 1.12,
+        "p99": 1.95,
+        "memory": 36.7,
+        "passed": true
+      },
+      "remnawave": {
+        "rps": 287.45,
+        "p50": 3.16,
+        "p99": 5.02,
+        "memory": 951.38,
+        "passed": true
+      }
+    },
+    {
+      "workload": "stats",
+      "level": 8,
+      "gowave": {
+        "rps": 3803.66,
+        "p50": 1.71,
+        "p99": 4.59,
+        "memory": 43.87,
+        "passed": true
+      },
+      "remnawave": {
+        "rps": 628.53,
+        "p50": 11.89,
+        "p99": 21.53,
+        "memory": 998.13,
+        "passed": true
+      }
+    },
+    {
+      "workload": "stats",
+      "level": 32,
+      "gowave": {
+        "rps": 5481.55,
+        "p50": 4.78,
+        "p99": 16.09,
+        "memory": 41.61,
+        "passed": true
+      },
+      "remnawave": {
+        "rps": 651.02,
+        "p50": 47.13,
+        "p99": 79.22,
+        "memory": 986.15,
+        "passed": true
+      }
+    },
+    {
+      "workload": "stats",
+      "level": 128,
+      "gowave": {
+        "rps": 5547.5,
+        "p50": 17.5,
+        "p99": 53.72,
+        "memory": 31.01,
+        "passed": true
+      },
+      "remnawave": {
+        "rps": 638.8,
+        "p50": 193.68,
+        "p99": 272.64,
+        "memory": 878.0,
+        "passed": true
+      }
+    },
+    {
+      "workload": "subscriptions",
+      "level": 1,
+      "gowave": {
+        "rps": 441.43,
+        "p50": 1.05,
+        "p99": 2.81,
+        "memory": 37.41,
+        "passed": true
+      },
+      "remnawave": {
+        "rps": 224.62,
+        "p50": 2.82,
+        "p99": 5.08,
+        "memory": 1000.14,
+        "passed": true
+      }
+    },
+    {
+      "workload": "subscriptions",
+      "level": 8,
+      "gowave": {
+        "rps": 952.24,
+        "p50": 4.48,
+        "p99": 19.12,
+        "memory": 45.37,
+        "passed": true
+      },
+      "remnawave": {
+        "rps": 351.42,
+        "p50": 18.96,
+        "p99": 38.6,
+        "memory": 995.97,
+        "passed": true
+      }
+    },
+    {
+      "workload": "subscriptions",
+      "level": 32,
+      "gowave": {
+        "rps": 982.94,
+        "p50": 22.81,
+        "p99": 90.79,
+        "memory": 45.16,
+        "passed": true
+      },
+      "remnawave": {
+        "rps": 394.49,
+        "p50": 75.11,
+        "p99": 130.8,
+        "memory": 988.42,
+        "passed": true
+      }
+    },
+    {
+      "workload": "subscriptions",
+      "level": 128,
+      "gowave": {
+        "rps": 1012.85,
+        "p50": 96.41,
+        "p99": 380.13,
+        "memory": 47.65,
+        "passed": true
+      },
+      "remnawave": {
+        "rps": 386.14,
+        "p50": 309.68,
+        "p99": 858.38,
+        "memory": 1003.02,
+        "passed": false
+      }
+    },
+    {
+      "workload": "user-detail",
+      "level": 1,
+      "gowave": {
+        "rps": 959.37,
+        "p50": 0.8,
+        "p99": 1.58,
+        "memory": 37.34,
+        "passed": true
+      },
+      "remnawave": {
+        "rps": 575.57,
+        "p50": 1.45,
+        "p99": 3.02,
+        "memory": 1001.47,
+        "passed": true
+      }
+    },
+    {
+      "workload": "user-detail",
+      "level": 8,
+      "gowave": {
+        "rps": 2554.52,
+        "p50": 2.48,
+        "p99": 6.72,
+        "memory": 37.13,
+        "passed": true
+      },
+      "remnawave": {
+        "rps": 1168.78,
+        "p50": 6.2,
+        "p99": 11.34,
+        "memory": 944.11,
+        "passed": true
+      }
+    },
+    {
+      "workload": "user-detail",
+      "level": 32,
+      "gowave": {
+        "rps": 2653.06,
+        "p50": 10.58,
+        "p99": 29.72,
+        "memory": 36.25,
+        "passed": true
+      },
+      "remnawave": {
+        "rps": 1164.31,
+        "p50": 26.01,
+        "p99": 43.49,
+        "memory": 1001.67,
+        "passed": true
+      }
+    },
+    {
+      "workload": "user-detail",
+      "level": 128,
+      "gowave": {
+        "rps": 2657.0,
+        "p50": 43.24,
+        "p99": 115.22,
+        "memory": 49.55,
+        "passed": true
+      },
+      "remnawave": {
+        "rps": 1182.48,
+        "p50": 103.84,
+        "p99": 174.56,
+        "memory": 993.92,
+        "passed": true
+      }
+    },
+    {
+      "workload": "user-list",
+      "level": 1,
+      "gowave": {
+        "rps": 248.71,
+        "p50": 2.64,
+        "p99": 4.35,
+        "memory": 39.52,
+        "passed": true
+      },
+      "remnawave": {
+        "rps": 152.64,
+        "p50": 5.18,
+        "p99": 9.15,
+        "memory": 991.57,
+        "passed": true
+      }
+    },
+    {
+      "workload": "user-list",
+      "level": 8,
+      "gowave": {
+        "rps": 515.64,
+        "p50": 11.57,
+        "p99": 28.36,
+        "memory": 38.07,
+        "passed": true
+      },
+      "remnawave": {
+        "rps": 216.19,
+        "p50": 25.8,
+        "p99": 81.55,
+        "memory": 952.5,
+        "passed": true
+      }
+    },
+    {
+      "workload": "user-list",
+      "level": 32,
+      "gowave": {
+        "rps": 524.37,
+        "p50": 55.23,
+        "p99": 118.99,
+        "memory": 38.67,
+        "passed": true
+      },
+      "remnawave": {
+        "rps": 203.24,
+        "p50": 149.46,
+        "p99": 305.73,
+        "memory": 1001.07,
         "passed": true
       }
     },
@@ -418,17 +418,17 @@
       "workload": "user-list",
       "level": 128,
       "gowave": {
-        "rps": 830.72,
-        "p50": 144.61,
-        "p99": 315.31,
-        "memory": 54.84,
-        "passed": true
+        "rps": 512.71,
+        "p50": 230.14,
+        "p99": 540.71,
+        "memory": 52.05,
+        "passed": false
       },
       "remnawave": {
-        "rps": 356.07,
-        "p50": 338.32,
-        "p99": 631.59,
-        "memory": 953.22,
+        "rps": 202.94,
+        "p50": 594.2,
+        "p99": 1106.24,
+        "memory": 1023.17,
         "passed": false
       }
     },
@@ -436,17 +436,17 @@
       "workload": "writes",
       "level": 1,
       "gowave": {
-        "rps": 745.23,
-        "p50": 1.04,
-        "p99": 2.9,
-        "memory": 40.44,
+        "rps": 498.29,
+        "p50": 1.67,
+        "p99": 3.75,
+        "memory": 38.81,
         "passed": true
       },
       "remnawave": {
-        "rps": 316.03,
-        "p50": 2.89,
-        "p99": 4.96,
-        "memory": 990.18,
+        "rps": 282.38,
+        "p50": 3.14,
+        "p99": 5.78,
+        "memory": 1000.88,
         "passed": true
       }
     },
@@ -454,17 +454,17 @@
       "workload": "writes",
       "level": 8,
       "gowave": {
-        "rps": 2101.18,
-        "p50": 3.2,
-        "p99": 8.52,
-        "memory": 54.1,
+        "rps": 1140.02,
+        "p50": 5.07,
+        "p99": 30.68,
+        "memory": 42.46,
         "passed": true
       },
       "remnawave": {
-        "rps": 809.02,
-        "p50": 9.22,
-        "p99": 15.01,
-        "memory": 990.0,
+        "rps": 619.47,
+        "p50": 11.96,
+        "p99": 19.78,
+        "memory": 1000.84,
         "passed": true
       }
     },
@@ -472,17 +472,17 @@
       "workload": "writes",
       "level": 32,
       "gowave": {
-        "rps": 2081.77,
-        "p50": 14.49,
-        "p99": 31.49,
-        "memory": 56.9,
+        "rps": 1080.06,
+        "p50": 22.82,
+        "p99": 70.91,
+        "memory": 45.37,
         "passed": true
       },
       "remnawave": {
-        "rps": 922.09,
-        "p50": 33.33,
-        "p99": 54.58,
-        "memory": 947.68,
+        "rps": 636.54,
+        "p50": 48.38,
+        "p99": 73.31,
+        "memory": 998.27,
         "passed": true
       }
     },
@@ -490,17 +490,17 @@
       "workload": "writes",
       "level": 128,
       "gowave": {
-        "rps": 2028.27,
-        "p50": 56.79,
-        "p99": 158.77,
-        "memory": 61.1,
+        "rps": 1078.53,
+        "p50": 101.79,
+        "p99": 352.27,
+        "memory": 48.96,
         "passed": true
       },
       "remnawave": {
-        "rps": 1023.31,
-        "p50": 120.32,
-        "p99": 213.61,
-        "memory": 1001.47,
+        "rps": 640.1,
+        "p50": 193.15,
+        "p99": 300.82,
+        "memory": 998.34,
         "passed": true
       }
     }
@@ -510,13 +510,13 @@
       "workload": "reads",
       "level": 100,
       "gowave": {
-        "p50": 1.11,
-        "p99": 2.96,
+        "p50": 1.23,
+        "p99": 4.36,
         "passed": true
       },
       "remnawave": {
-        "p50": 3.14,
-        "p99": 6.48,
+        "p50": 3.37,
+        "p99": 10.76,
         "passed": true
       }
     },
@@ -524,27 +524,27 @@
       "workload": "reads",
       "level": 500,
       "gowave": {
-        "p50": 0.9,
-        "p99": 5.5,
+        "p50": 1.27,
+        "p99": 12.1,
         "passed": true
       },
       "remnawave": {
-        "p50": 3.41,
-        "p99": 25.28,
-        "passed": true
+        "p50": 37.21,
+        "p99": 487.93,
+        "passed": false
       }
     },
     {
       "workload": "subscriptions",
       "level": 100,
       "gowave": {
-        "p50": 0.69,
-        "p99": 2.26,
+        "p50": 1.33,
+        "p99": 3.67,
         "passed": true
       },
       "remnawave": {
-        "p50": 3.05,
-        "p99": 6.96,
+        "p50": 3.02,
+        "p99": 10.07,
         "passed": true
       }
     },
@@ -552,23 +552,23 @@
       "workload": "subscriptions",
       "level": 500,
       "gowave": {
-        "p50": 0.54,
-        "p99": 4.7,
+        "p50": 1.33,
+        "p99": 15.13,
         "passed": true
       },
       "remnawave": {
-        "p50": 13.22,
-        "p99": 137.54,
+        "p50": 574.21,
+        "p99": 10002.08,
         "passed": false
       }
     }
   ],
   "startup": {
-    "gowave": 154,
-    "remnawave": 5010
+    "gowave": 255,
+    "remnawave": 7210
   },
   "memory": {
-    "gowave": 43,
-    "remnawave": 979
+    "gowave": 41,
+    "remnawave": 998
   }
 }

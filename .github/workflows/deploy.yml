@@ -31,10 +31,24 @@ jobs:
       - run: bun run test
       - run: bun run build
       - run: bun run check:build
-      - name: Stage site under /gowave-docs/
+      - name: Stage site at root with /gowave-docs/ redirects
         run: |
-          mkdir -p pages
-          mv dist pages/gowave-docs
+          rm -rf pages
+          cp -a dist pages
+          find dist -name '*.html' -not -name '404.html' -print0 | while IFS= read -r -d '' file; do
+            rel="${file#dist/}"
+            target="/${rel%index.html}"
+            out="pages/gowave-docs/$rel"
+            mkdir -p "$(dirname "$out")"
+            cat > "$out" <<EOF
+          <!doctype html>
+          <meta charset="utf-8">
+          <title>Redirecting…</title>
+          <link rel="canonical" href="$target">
+          <meta http-equiv="refresh" content="0; url=$target">
+          <script>location.replace("$target" + location.search + location.hash);</script>
+          EOF
+          done
       - uses: actions/upload-pages-artifact@v5
         with:
           path: pages

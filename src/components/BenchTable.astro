@@ -60,7 +60,10 @@ const text = {
 						<tr>
 							<td>{names[row.workload][lang]}</td>
 							<td>{row.level}</td>
-							<td>{number(row.gowave.rps)}</td>
+							<td>
+								{number(row.gowave.rps)}
+								{!row.gowave.passed && <span title={text.failed}> †</span>}
+							</td>
 							<td>{number(row.gowave.p99, 1)}</td>
 							<td>
 								{number(row.remnawave.rps)}

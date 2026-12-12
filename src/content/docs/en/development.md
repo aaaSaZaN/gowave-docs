@@ -7,36 +7,35 @@ sidebar:
 
 Repository: [aaaSaZaN/gowave](https://github.com/aaaSaZaN/gowave).
 
-- `backend-go/` - the Go backend (module `gowave`).
-- `frontend/` - the web interface on React, TypeScript and Vite.
+- `backend/` - the Go backend (module `gowave`).
+- `frontend/` - the web interface on Svelte, TypeScript and Vite.
 
 ## Binaries
 
-Use the Bun version from `frontend/package.json` (`packageManager`) and the Go version from `backend-go/go.mod`.
+Use the Bun version from `frontend/package.json` (`packageManager`), the Go version from `backend/go.mod`, and [just](https://just.systems) for build recipes.
 
 ```bash
 git clone https://github.com/aaaSaZaN/gowave.git
 cd gowave
 
-# Web interface
-cd frontend
-bun install --frozen-lockfile
-bun run editor:download
-bun run build
-bun run editor:compress
-cd ..
+# Dependencies and web interface (with precompressed editor assets)
+just install
+just build-frontend-release
 
 # Backend
-cd backend-go
+cd backend
 CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -ldflags="-s -w" -o gowave-linux-amd64 ./cmd/server
 CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -ldflags="-s -w" -o gowave-linux-arm64 ./cmd/server
 ```
+
+For a local build targeting the current platform, run `just build` from the repository root (outputs `bin/gowave` and `frontend/dist`).
 
 The web interface is not embedded in the binary: the panel looks for `frontend/dist` next to its working directory.
 
 Without these flags the binary reports the version written in the source and the stable channel. Releases set the version, channel and commit with `-ldflags`:
 
 ```bash
+cd backend
 go build -trimpath -ldflags="-s -w \
   -X gowave/internal/system.AppVersion=v1.2.3 \
   -X gowave/internal/system.Channel=stable \
@@ -61,8 +60,17 @@ The image builds in three stages: the web interface on `oven/bun` (once, since i
 
 ## Checks
 
+From the repository root:
+
 ```bash
-cd backend-go
+just check
+just test
+```
+
+Or for the backend only:
+
+```bash
+cd backend
 go vet ./...
 go test -race -count=1 ./...
 ```

@@ -69,7 +69,36 @@ const brands = [
 						}
 						hidden
 					>
-						{english ? 'Copy' : 'Скопировать'}
+						<svg
+							class="copy-icon copy-icon-idle"
+							viewBox="0 0 24 24"
+							width="15"
+							height="15"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							aria-hidden="true"
+						>
+							<rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+							<path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+						</svg>
+						<svg
+							class="copy-icon copy-icon-done"
+							viewBox="0 0 24 24"
+							width="15"
+							height="15"
+							fill="none"
+							stroke="currentColor"
+							stroke-width="2.2"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							aria-hidden="true"
+						>
+							<polyline points="20 6 9 17 4 12" />
+						</svg>
+						<span data-install-copy-label>{english ? 'Copy' : 'Скопировать'}</span>
 					</button>
 				</div>
 				<div class="terminal-command">
@@ -78,6 +107,7 @@ const brands = [
 					</span>
 					<div class="terminal-line">
 						<code data-install-source>{install}</code>
+						<code class="terminal-typed" data-install-typed aria-hidden="true" hidden></code>
 					</div>
 				</div>
 				<span class="terminal-status" data-install-status role="status"></span>
@@ -164,6 +194,16 @@ import '../scripts/home-intro';
 	overflow: visible;
 }
 
+.wordmark :global(.wordmark-part) {
+	transform-box: fill-box;
+	transform-origin: center;
+	will-change: transform, opacity;
+}
+
+.wordmark :global(.wordmark-shimmer) {
+	pointer-events: none;
+}
+
 :global([data-theme="light"]) .wordmark :global([fill="#e5f4f9"]) {
 	fill: #133f5c;
 }
@@ -225,7 +265,10 @@ import '../scripts/home-intro';
 }
 
 .terminal-header button {
+	display: inline-flex;
 	min-height: 2rem;
+	align-items: center;
+	gap: 0.4rem;
 	padding: 0.2rem 0.55rem;
 	border: 0;
 	border-radius: 0.275rem;
@@ -233,6 +276,16 @@ import '../scripts/home-intro';
 	color: var(--sl-color-text-accent);
 	font: inherit;
 	cursor: pointer;
+}
+
+.terminal-header button[hidden],
+.terminal-header button[data-copied] .copy-icon-idle,
+.terminal-header button:not([data-copied]) .copy-icon-done {
+	display: none;
+}
+
+.terminal-header .copy-icon {
+	flex: none;
 }
 
 .terminal-header button:hover {
@@ -262,6 +315,27 @@ import '../scripts/home-intro';
 	grid-area: 1 / 1;
 	overflow-wrap: anywhere;
 	font: inherit;
+}
+
+.terminal-typed[hidden] {
+	display: none;
+}
+
+.terminal-typed.is-typing::after {
+	content: "";
+	display: inline-block;
+	width: 0.5em;
+	height: 1.05em;
+	margin-inline-start: 0.12em;
+	vertical-align: -0.15em;
+	background: var(--sl-color-text-accent);
+	animation: terminal-caret 0.85s steps(2, start) infinite;
+}
+
+@keyframes terminal-caret {
+	to {
+		opacity: 0;
+	}
 }
 
 .terminal-status {

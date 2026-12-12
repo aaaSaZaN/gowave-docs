@@ -5,7 +5,6 @@ import { defineConfig, passthroughImageService } from 'astro/config';
 
 export default defineConfig({
 	site: 'https://docs.applonelabs.com',
-	base: '/gowave-docs',
 	devToolbar: { enabled: false },
 	image: { service: passthroughImageService() },
 	integrations: [
