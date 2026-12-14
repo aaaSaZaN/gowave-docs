@@ -1,8 +1,11 @@
 ---
+import { Icon } from '@astrojs/starlight/components';
 import document from '../../../public/api/openapi.json';
+import darkLogo from '../../assets/icon-dark.svg';
+import lightLogo from '../../assets/icon-light.svg';
 import ApiDescription from '../../components/ApiDescription.astro';
 import ApiSchema from '../../components/ApiSchema.astro';
-import HeaderWaves from '../../components/HeaderWaves.astro';
+import BackgroundWaves from '../../components/BackgroundWaves.astro';
 import SiteNavigation from '../../components/SiteNavigation.astro';
 import { groupOperations } from '../../lib/openapi';
 import '../../styles/api.css';
@@ -45,25 +48,36 @@ const methods = [
 		<link rel="icon" href={`${base}/favicon.svg`} type="image/svg+xml">
 	</head>
 	<body>
+		<BackgroundWaves />
 		<a class="skip-link" href="#reference">Skip to API reference</a>
 		<header class="api-topbar">
-			<HeaderWaves />
 			<div class="api-topbar-inner">
 				<a class="brand" href={`${base}/`}>
-					<img src={`${base}/favicon.svg`} width="34" height="34" alt="">
+					<img class="dark" src={darkLogo.src} width="32" height="32" alt="">
+					<img class="light" src={lightLogo.src} width="32" height="32" alt="">
 					Gowave
 				</a>
-				<SiteNavigation api />
-				<div class="api-top-actions">
-					<a href={`${base}/overview/quick-start/`} lang="ru">Русская документация</a>
-					<label class="api-theme" hidden>
-						<span class="visually-hidden">Color theme</span>
-						<select id="api-theme">
-							<option value="">System theme</option>
-							<option value="light">Light theme</option>
-							<option value="dark">Dark theme</option>
-						</select>
-					</label>
+				<button
+					type="button"
+					class="api-site-toggle"
+					popovertarget="api-site-menu"
+					aria-label="Site menu"
+				>
+					<Icon name="bars" />
+				</button>
+				<div id="api-site-menu" popover>
+					<SiteNavigation api />
+					<div class="api-top-actions">
+						<a href={`${base}/overview/quick-start/`} lang="ru">Русская документация</a>
+						<label class="api-theme" hidden>
+							<span class="visually-hidden">Color theme</span>
+							<select id="api-theme">
+								<option value="">System theme</option>
+								<option value="light">Light theme</option>
+								<option value="dark">Dark theme</option>
+							</select>
+						</label>
+					</div>
 				</div>
 			</div>
 		</header>
@@ -72,7 +86,13 @@ const methods = [
 				<div class="api-filters">
 					<label for="api-search" hidden>Find an endpoint</label>
 					<div class="api-search-row" hidden>
-						<input id="api-search" type="search" placeholder="Path or keyword" autocomplete="off">
+						<input
+							id="api-search"
+							type="search"
+							aria-keyshortcuts="Control+k Meta+k"
+							placeholder="Path or keyword"
+							autocomplete="off"
+						>
 						<select id="api-method" aria-label="HTTP method">
 							<option value="">All methods</option>
 							{methods.map((method) => <option value={method}>{method}</option>)}
@@ -127,6 +147,9 @@ const methods = [
 			</aside>
 			<main id="reference">
 				<div class="intro">
+					<p class="api-breadcrumb">
+						<a href={`${base}/en/`}>Gowave</a> <span aria-hidden="true">›</span> API reference
+					</p>
 					<h1>{document.info.title}</h1>
 					<ApiDescription text={document.info.description} />
 					<div class="api-contract">

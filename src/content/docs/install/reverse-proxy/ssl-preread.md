@@ -35,7 +35,13 @@ sidebar:
   RHEL-like:
 
   ```bash
-  dnf install nginx nginx-mod-stream
+  dnf install -y nginx nginx-mod-stream
+  ```
+
+  Если SELinux работает в режиме `Enforcing` (`getenforce`), разрешите Nginx подключаться к локальным портам:
+
+  ```bash
+  setsebool -P httpd_can_network_connect 1
   ```
 
   Убедитесь, что динамический модуль `stream` загружается через штатные include модулей дистрибутива в `nginx.conf`.
@@ -71,7 +77,7 @@ ss -ltnp 'sport = :80'
 
 Выпустите сертификат:
 
-```bash
+```bash ins="panel.example.com"
 certbot certonly --standalone --preferred-challenges http --cert-name panel.example.com -d panel.example.com
 ```
 
@@ -104,11 +110,11 @@ install -m 600 /dev/null /root/.secrets/certbot/cloudflare.ini
 nano /root/.secrets/certbot/cloudflare.ini
 ```
 
-```ini
+```ini title="/root/.secrets/certbot/cloudflare.ini" ins="YOUR_CLOUDFLARE_API_TOKEN"
 dns_cloudflare_api_token = YOUR_CLOUDFLARE_API_TOKEN
 ```
 
-```bash
+```bash ins="panel.example.com"
 certbot certonly --dns-cloudflare \
     --dns-cloudflare-credentials /root/.secrets/certbot/cloudflare.ini \
     --dns-cloudflare-propagation-seconds 60 \
@@ -119,7 +125,7 @@ certbot certonly --dns-cloudflare \
 
 Если у провайдера нет API-плагина и порт 80 недоступен, установите `certbot` через `apt install certbot` или `dnf install certbot` (с подключённым EPEL) и выполните:
 
-```bash
+```bash ins="panel.example.com"
 certbot certonly --manual --preferred-challenges dns --cert-name panel.example.com -d panel.example.com
 ```
 
@@ -151,7 +157,7 @@ certbot renew --dry-run
 
 Блок `stream` должен лежать на верхнем уровне `nginx.conf`, рядом с `http`, а не внутри него. Файлы из `conf.d/` подключаются внутри `http`, поэтому туда этот блок класть нельзя. Создайте `/etc/nginx/stream.conf`:
 
-```nginx
+```nginx title="/etc/nginx/stream.conf" ins="panel.example.com"
 stream {
     map $ssl_preread_server_name $sni_backend {
         panel.example.com  127.0.0.1:8443;
@@ -170,7 +176,7 @@ stream {
 
 И подключите его в конце `/etc/nginx/nginx.conf`, после закрывающей скобки блока `http`:
 
-```nginx
+```nginx title="/etc/nginx/nginx.conf" ins={1}
 include /etc/nginx/stream.conf;
 ```
 
@@ -180,7 +186,7 @@ include /etc/nginx/stream.conf;
 
 Файл `/etc/nginx/conf.d/gowave.conf`. Сервер слушает только `127.0.0.1:8443` и ждёт PROXY protocol от блока `stream`:
 
-```nginx
+```nginx title="/etc/nginx/conf.d/gowave.conf" ins="panel.example.com"
 map $http_upgrade $gowave_connection_upgrade {
     default upgrade;
     "" close;
@@ -234,6 +240,8 @@ server {
         proxy_set_header X-Forwarded-Proto https;
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection $gowave_connection_upgrade;
+        proxy_read_timeout 1h;
+        proxy_send_timeout 1h;
     }
 }
 ```
@@ -241,7 +249,10 @@ server {
 `http2 on` требует Nginx 1.25.1 и новее; на старых версиях замените его и строку `listen` на `listen 127.0.0.1:8443 ssl http2 proxy_protocol;`.
 
 ```bash
-nginx -t && systemctl reload nginx
+nginx -t
+systemctl enable nginx
+systemctl reload-or-restart nginx
+systemctl status nginx
 ```
 
 `listen 443 ... default_server` с `ssl_reject_handshake` из [обычной настройки Nginx](../nginx/) здесь не нужен: порт 443 занят блоком `stream`. `nginx -t` такую конфигурацию пропустит, но при запуске Nginx упадёт с `bind() to 0.0.0.0:443 failed (98: Address in use)`.
@@ -261,7 +272,7 @@ sudo NODE_PORT=2222 sh /tmp/gowave-node-install.sh
 
 Xray слушает только `127.0.0.1:9443` и принимает PROXY protocol. Пример inbound для профиля конфигурации в панели:
 
-```json
+```json ins="www.example.com" ins="<приватный ключ из xray x25519>"
 {
   "tag": "VLESS_REALITY",
   "listen": "127.0.0.1",
@@ -303,4 +314,4 @@ Xray слушает только `127.0.0.1:9443` и принимает PROXY pr
 
 ## Страница подписки на этом же сервере
 
-Выпустите для её домена сертификат той же командой из первого шага. Добавьте домен в `map` с тем же адресом `127.0.0.1:8443` и отдельный `server` с `listen 127.0.0.1:8443 ssl proxy_protocol` и своим `server_name`. Сама страница описана в разделе [Страница подписки](../../subscription-page/).
+Выпустите для её домена сертификат той же командой из первого шага. Добавьте домен в `map` с тем же адресом `127.0.0.1:8443` и отдельный `server` с `listen 127.0.0.1:8443 ssl proxy_protocol` и своим `server_name`. Сама страница описана в разделе [Страница подписки](../../subscription-page/same-server/).

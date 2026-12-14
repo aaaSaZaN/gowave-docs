@@ -53,6 +53,9 @@ Menu options:
 | 9 | [Migrate to Docker](../../migration/sqlite-to-docker/) (SQLite to PostgreSQL) |
 | 10 | Migrate from Remnawave PostgreSQL directly into Gowave PostgreSQL |
 | 11 | Import clients and inbounds from [3x-ui](../../migration/3x-ui/) (SQLite) |
+| 12 | Clean up all HWID devices (`hwid_user_devices`) |
+| 13 | Clean up subscription request history (`user_subscription_request_history`) |
+| 14 | Clean up user traffic usage history (`nodes_user_usage_history`) and run `VACUUM` |
 
 ## Commands
 
@@ -65,6 +68,9 @@ Menu options:
 | `gowave rescue --enable-password-auth` | Force-enable password login |
 | `gowave rescue --print-secret-key` | Print `SECRET_KEY` for connecting nodes |
 | `gowave rescue --print-secret-key-raw` | Print only the secret key string without decoration (for scripts) |
+| `gowave rescue --truncate-hwid` | Remove all HWID devices from `hwid_user_devices` (alias: `--reset-hwid`) |
+| `gowave rescue --truncate-srh` | Clear subscription request history (`user_subscription_request_history`) |
+| `gowave rescue --truncate-users-usage` | Clear user traffic usage history (`nodes_user_usage_history`) and reclaim space (`VACUUM` / `REINDEX`) |
 | `gowave rescue --db <path>` | Override database path (e.g. `/path/to/gowave.db`) |
 | `gowave rescue --keep-root-db` | Preserve root ownership of database files (skip chown to `gowave`) |
 | `gowave rescue --help` | Display command help |

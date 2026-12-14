@@ -10,7 +10,7 @@ Gowave replaces the Remnawave backend and keeps its API. The differences are in 
 | | Gowave | Remnawave |
 | :--- | :--- | :--- |
 | Language | Go | TypeScript (Node.js) |
-| Processes | One | Three: API, queue workers, scheduler |
+| Processes | One (multiple replicas supported on PostgreSQL) | Three: API, queue workers, scheduler |
 | Database | SQLite or PostgreSQL | PostgreSQL and Valkey (Redis) |
 | Memory under load | about 40 MB | about 1 GB |
 | API ready after start | 0.15 s | 5.0 s |
@@ -37,7 +37,7 @@ Memory and startup were measured on the same setup; the methodology is on the [b
 - **Regular expressions** in [response rules](../../features/subscription-rules/) and [templates](../../features/templates/) use RE2 (Go) syntax rather than JavaScript. Lookahead, lookbehind and backreferences are not supported, so a Remnawave rule that uses them stops matching in Gowave.
 - **Docker updates** are not started from the panel: it shows the command to run on the server, see [updating](../../install/updating/).
 - **Response rule headers** (`responseModifications.headers`) are an object, `{ "name": "value" }`. Remnawave uses an array of pairs; Gowave accepts it too and converts it, see [response rules](../../features/subscription-rules/#add-a-header-for-a-client).
-- **No Redis.** Gowave skips the Redis variables, `API_INSTANCES` and the Redis Streams export; the full list is in the [reference](../../reference/environment/#what-gowave-ignores).
+- **No Redis.** Gowave skips the Redis variables, `API_INSTANCES` and the Redis Streams export; the full list is in the [reference](../../reference/environment/#what-gowave-ignores). On PostgreSQL, multiple panel replicas coordinate directly through the database (advisory locks and `LISTEN/NOTIFY`).
 
 ## What is compatible
 
@@ -58,7 +58,7 @@ Endpoints outside the contract serve the Gowave web interface; Remnawave clients
 
 `PATCH /api/nodes` accepts `trafficTrackingStart`, a field the contract does not have. It sets where the counter starts when the update turns traffic tracking on: `keep` keeps what was counted since the last reset (as Remnawave does), `zero` starts from nothing, `period` recounts the current period from the history.
 
-Yandex sign-in is removed. The `yandex` fields in the OAuth settings remain for contract compatibility, but the provider is always disabled and the panel discards saved credentials.
+Yandex sign-in is removed. The `yandex` fields in the OAuth settings remain for contract compatibility, but the provider is always disabled and the panel discards saved credentials. For the other providers, email matching is case-insensitive and requires a verified email unless a custom access claim grants login.
 
 ## How it is verified
 

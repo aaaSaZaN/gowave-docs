@@ -35,7 +35,13 @@ Replace `panel.example.com` with the panel domain in every example.
   RHEL-like:
 
   ```bash
-  dnf install nginx nginx-mod-stream
+  dnf install -y nginx nginx-mod-stream
+  ```
+
+  If SELinux is in `Enforcing` mode (`getenforce`), allow Nginx to connect to local ports:
+
+  ```bash
+  setsebool -P httpd_can_network_connect 1
   ```
 
   Make sure the dynamic `stream` module is loaded by the distribution's module includes in `nginx.conf`.
@@ -71,7 +77,7 @@ ss -ltnp 'sport = :80'
 
 Issue the certificate:
 
-```bash
+```bash ins="panel.example.com"
 certbot certonly --standalone --preferred-challenges http --cert-name panel.example.com -d panel.example.com
 ```
 
@@ -104,11 +110,11 @@ install -m 600 /dev/null /root/.secrets/certbot/cloudflare.ini
 nano /root/.secrets/certbot/cloudflare.ini
 ```
 
-```ini
+```ini title="/root/.secrets/certbot/cloudflare.ini" ins="YOUR_CLOUDFLARE_API_TOKEN"
 dns_cloudflare_api_token = YOUR_CLOUDFLARE_API_TOKEN
 ```
 
-```bash
+```bash ins="panel.example.com"
 certbot certonly --dns-cloudflare \
     --dns-cloudflare-credentials /root/.secrets/certbot/cloudflare.ini \
     --dns-cloudflare-propagation-seconds 60 \
@@ -119,7 +125,7 @@ certbot certonly --dns-cloudflare \
 
 If your provider has no API plugin and port 80 is unavailable, install `certbot` with `apt install certbot` or `dnf install certbot` (with EPEL enabled) and run:
 
-```bash
+```bash ins="panel.example.com"
 certbot certonly --manual --preferred-challenges dns --cert-name panel.example.com -d panel.example.com
 ```
 
@@ -151,7 +157,7 @@ On RHEL-like use `systemctl enable --now certbot-renew.timer`. The Cloudflare pl
 
 The `stream` block must sit at the top level of `nginx.conf`, next to `http`, not inside it. Files in `conf.d/` are included inside `http`, so the block cannot go there. Create `/etc/nginx/stream.conf`:
 
-```nginx
+```nginx title="/etc/nginx/stream.conf" ins="panel.example.com"
 stream {
     map $ssl_preread_server_name $sni_backend {
         panel.example.com  127.0.0.1:8443;
@@ -170,7 +176,7 @@ stream {
 
 Include it at the end of `/etc/nginx/nginx.conf`, after the closing brace of the `http` block:
 
-```nginx
+```nginx title="/etc/nginx/nginx.conf" ins={1}
 include /etc/nginx/stream.conf;
 ```
 
@@ -180,7 +186,7 @@ Connections without SNI (scanners hitting the IP) fall into `default`, so they g
 
 `/etc/nginx/conf.d/gowave.conf`. The server listens only on `127.0.0.1:8443` and expects PROXY protocol from the `stream` block:
 
-```nginx
+```nginx title="/etc/nginx/conf.d/gowave.conf" ins="panel.example.com"
 map $http_upgrade $gowave_connection_upgrade {
     default upgrade;
     "" close;
@@ -234,6 +240,8 @@ server {
         proxy_set_header X-Forwarded-Proto https;
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection $gowave_connection_upgrade;
+        proxy_read_timeout 1h;
+        proxy_send_timeout 1h;
     }
 }
 ```
@@ -241,7 +249,10 @@ server {
 `http2 on` requires Nginx 1.25.1 or newer; on older versions replace it and the `listen` line with `listen 127.0.0.1:8443 ssl http2 proxy_protocol;`.
 
 ```bash
-nginx -t && systemctl reload nginx
+nginx -t
+systemctl enable nginx
+systemctl reload-or-restart nginx
+systemctl status nginx
 ```
 
 Leave out the `listen 443 ... default_server` with `ssl_reject_handshake` from the [regular Nginx setup](../nginx/): port 443 belongs to the `stream` block. `nginx -t` accepts such a configuration, but Nginx then fails to start with `bind() to 0.0.0.0:443 failed (98: Address in use)`.
@@ -261,7 +272,7 @@ In the panel, add the node with this server's IP and port `2222`.
 
 Xray listens only on `127.0.0.1:9443` and accepts PROXY protocol. An example inbound for the config profile in the panel:
 
-```json
+```json ins="www.example.com" ins="<private key from xray x25519>"
 {
   "tag": "VLESS_REALITY",
   "listen": "127.0.0.1",
@@ -303,4 +314,4 @@ In the host for this inbound set port **443**. Clients connect to Nginx; `9443` 
 
 ## Subscription page on the same server
 
-Issue a certificate for its domain with the same command as in step 1. Add the domain to the `map` with the same `127.0.0.1:8443` address, plus a separate `server` with `listen 127.0.0.1:8443 ssl proxy_protocol` and its own `server_name`. The page itself is covered in [Subscription page](../../subscription-page/).
+Issue a certificate for its domain with the same command as in step 1. Add the domain to the `map` with the same `127.0.0.1:8443` address, plus a separate `server` with `listen 127.0.0.1:8443 ssl proxy_protocol` and its own `server_name`. The page itself is covered in [Subscription page](../../subscription-page/same-server/).

@@ -1,0 +1,186 @@
+---
+interface Props {
+	english: boolean;
+	compact?: boolean;
+}
+
+const { english, compact = false } = Astro.props;
+const command =
+	'sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/aaaSaZaN/gowave/main/install.sh)"';
+// Offer line breaks at path boundaries without changing the command copied from the DOM.
+const segments = command.split(/(?<=\w\/)/);
+const label = english ? 'Copy install command' : 'Скопировать команду установки';
+---
+
+<div class:list={['install-terminal', { compact }]} data-install-terminal>
+	{!compact && (
+		<div class="terminal-header">
+			{english ? 'Linux server · root access' : 'Linux-сервер · доступ root'}
+		</div>
+	)}
+	<div class="terminal-command">
+		<span class="terminal-prompt" aria-hidden="true">$</span>
+		<code data-install-source
+			>{segments.map((part, i) => (
+				<>
+					{i > 0 && <wbr />}
+					{part}
+				</>
+			))}</code
+		>
+		<button
+			type="button"
+			data-install-copy
+			data-copied-label={english ? 'Copied' : 'Скопировано'}
+			data-failed-label={english ? 'Copy the selected command' : 'Скопируйте выделенную команду'}
+			aria-label={label}
+			title={label}
+			hidden
+		>
+			<svg
+				viewBox="0 0 24 24"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="1.8"
+				stroke-linecap="round"
+				stroke-linejoin="round"
+				aria-hidden="true"
+			>
+				<g class="copy">
+					<rect x="9" y="9" width="12" height="12" rx="2" />
+					<path d="M5 15a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2" />
+				</g>
+				<path class="check" d="m4 12 5 5L20 6" />
+			</svg>
+		</button>
+	</div>
+	<span class="terminal-status" data-install-status role="status"></span>
+</div>
+
+<script>
+document.addEventListener('astro:page-load', () => {
+	for (const terminal of document.querySelectorAll('[data-install-terminal]')) {
+		const command = terminal.querySelector('code');
+		const copy = terminal.querySelector<HTMLButtonElement>('[data-install-copy]');
+		const status = terminal.querySelector<HTMLElement>('[data-install-status]');
+		if (!command || !copy || !status || !navigator.clipboard) continue;
+		copy.hidden = false;
+		let reset: ReturnType<typeof setTimeout>;
+		copy.addEventListener('click', async () => {
+			try {
+				await navigator.clipboard.writeText(command.textContent);
+				copy.setAttribute('data-copied', '');
+				status.textContent = copy.dataset.copiedLabel ?? '';
+			} catch {
+				copy.removeAttribute('data-copied');
+				const range = document.createRange();
+				range.selectNodeContents(command);
+				const selection = window.getSelection();
+				selection?.removeAllRanges();
+				selection?.addRange(range);
+				status.textContent = copy.dataset.failedLabel ?? '';
+			}
+			clearTimeout(reset);
+			reset = setTimeout(() => {
+				copy.removeAttribute('data-copied');
+				status.textContent = '';
+			}, 2000);
+		});
+	}
+});
+</script>
+
+<style>
+.install-terminal {
+	position: relative;
+	min-width: 0;
+	border-radius: var(--gowave-radius);
+	border: 1px solid var(--gw-border);
+	background: var(--gw-surface);
+	color: var(--gw-text);
+	text-align: start;
+}
+
+.terminal-header {
+	font-size: 0.875rem;
+	color: var(--gw-muted);
+	padding: 0.875rem 1.25rem;
+	border-bottom: 1px solid var(--gw-border);
+}
+
+.terminal-command {
+	display: flex;
+	align-items: baseline;
+	gap: 0.75rem;
+	padding: 1.25rem 0.65rem 1.25rem 1.25rem;
+	font: 0.9375rem / 1.7 var(--gw-mono);
+}
+
+.terminal-prompt {
+	color: var(--gw-accent-text);
+	user-select: none;
+}
+
+code {
+	flex: 1;
+	font: inherit;
+	overflow-wrap: anywhere;
+	text-wrap: balance;
+	user-select: all;
+}
+
+button {
+	flex: none;
+	width: 2.75rem;
+	height: 2.75rem;
+	align-self: center;
+	border: 0;
+	background: transparent;
+	color: var(--gw-muted);
+	cursor: pointer;
+}
+
+button:is(:hover, [data-copied]) {
+	color: var(--gw-accent-text);
+}
+
+svg {
+	width: 1.2rem;
+	height: 1.2rem;
+	vertical-align: middle;
+}
+
+button[data-copied] .copy,
+button:not([data-copied]) .check {
+	opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	svg > * {
+		transition: opacity 120ms ease;
+	}
+}
+
+.terminal-status:not(:empty) {
+	position: absolute;
+	inset: auto 0.25rem calc(100% + 0.4rem) auto;
+	padding: 0.35rem 0.65rem;
+	border-radius: 0.35rem;
+	background: var(--gw-heading);
+	color: var(--gw-bg);
+	font-size: 0.8125rem;
+}
+
+.compact {
+	max-width: 32rem;
+	margin-inline: auto;
+}
+
+.compact .terminal-command {
+	min-height: 3rem;
+	padding: 0.7rem 0.15rem 0.7rem 0.625rem;
+	font-size: clamp(0.75rem, 3.2vw, 0.875rem);
+	line-height: 1.55;
+	gap: 0.25rem;
+}
+</style>

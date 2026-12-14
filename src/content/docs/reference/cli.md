@@ -53,6 +53,9 @@ gowave cli
 | 9 | [Переход в Docker](../../migration/sqlite-to-docker/) (миграция SQLite в PostgreSQL) |
 | 10 | Перенос из PostgreSQL Remnawave напрямую в PostgreSQL Gowave |
 | 11 | Импорт клиентов и входящих соединений из [3x-ui](../../migration/3x-ui/) (SQLite) |
+| 12 | Очистить все HWID-устройства (`hwid_user_devices`) |
+| 13 | Очистить историю запросов подписок (`user_subscription_request_history`) |
+| 14 | Очистить историю трафика пользователей (`nodes_user_usage_history`) и выполнить `VACUUM` |
 
 ## Команды
 
@@ -65,6 +68,9 @@ gowave cli
 | `gowave rescue --enable-password-auth` | Принудительно включает вход по логину и паролю |
 | `gowave rescue --print-secret-key` | Выводит `SECRET_KEY` для подключения нод |
 | `gowave rescue --print-secret-key-raw` | Только сам ключ, без пояснений - для скриптов |
+| `gowave rescue --truncate-hwid` | Удаляет все HWID-устройства из `hwid_user_devices` (алиас: `--reset-hwid`) |
+| `gowave rescue --truncate-srh` | Очищает историю запросов подписок (`user_subscription_request_history`) |
+| `gowave rescue --truncate-users-usage` | Очищает историю трафика пользователей (`nodes_user_usage_history`) и сжимает таблицу (`VACUUM` / `REINDEX`) |
 | `gowave rescue --db <путь>` | Явное указание пути к базе данных (например, `/path/to/gowave.db`) |
 | `gowave rescue --keep-root-db` | Сохранить права `root` на файл базы данных (не менять владельца на пользователя `gowave`) |
 | `gowave rescue --help` | Справка по всем доступным флагам |

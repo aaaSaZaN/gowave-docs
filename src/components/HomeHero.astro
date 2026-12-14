@@ -4,15 +4,13 @@ import Anthropic from '../assets/brands/anthropic.svg';
 import Google from '../assets/brands/google.svg';
 import Microsoft from '../assets/brands/microsoft.svg';
 import OpenAI from '../assets/brands/openai.svg';
-import wordmark from '../assets/logo-dark.svg?raw';
+import heroLogo from '../assets/icon-dark.svg?raw';
+import InstallCommand from './InstallCommand.astro';
 import WaveRibbons from './WaveRibbons.astro';
 
 const { entry, lang, siteTitleHref } = Astro.locals.starlightRoute;
-const missing = entry.id === '404';
 const english = lang === 'en';
-const install =
-	'sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/aaaSaZaN/gowave/main/install.sh)"';
-const { title = entry.data.title, actions = [] } = entry.data.hero ?? {};
+const { title, tagline, actions = [] } = entry.data.hero ?? {};
 
 // Brand marks from Simple Icons v11 (https://github.com/simple-icons/simple-icons).
 const brands = [
@@ -23,95 +21,36 @@ const brands = [
 ];
 ---
 
-{missing ? (
-	<section class="gowave-hero" aria-labelledby="_top">
-		<div class="docs-heading">
-			<h1 id="_top">404</h1>
-			<p>{entry.data.hero?.tagline}</p>
-			<div class="hero-actions">
-				<a href={siteTitleHref} class="hero-action primary">
-					{english ? 'Back to Gowave' : 'Вернуться на главную'}
-				</a>
-			</div>
-		</div>
+{entry.id === '404' ? (
+	<section class="docs-heading missing" aria-labelledby="_top">
+		<h1 id="_top">404</h1>
+		<p>{tagline}</p>
+		<a href={siteTitleHref} class="gw-button">
+			{english ? 'Back to Gowave' : 'Вернуться на главную'}
+			<Icon name="right-arrow" />
+		</a>
 	</section>
 ) : (
 	<section class="gowave-hero" data-gowave-intro aria-labelledby="_top">
-		<div class="hero-field" aria-hidden="true">
-			<WaveRibbons placement="hero" />
-		</div>
 		<div class="hero-copy">
-			<div class="wordmark" aria-hidden="true">
-				<Fragment set:html={wordmark} />
+			<div class="hero-logo" aria-hidden="true">
+				<Fragment set:html={heroLogo} />
+				<span>Gowave</span>
 			</div>
 			<h1 id="_top" data-page-title>
+				<span class="sr-only">Gowave. </span>
 				{title}
 			</h1>
+			<p>{tagline}</p>
 			<div class="hero-actions">
-				{actions
-					.filter(({ variant }) => variant !== 'minimal')
-					.map(({ link, text, variant }) => (
-						<a href={link} class:list={['hero-action', { primary: variant !== 'secondary' }]}>
-							{text}
-							{variant !== 'secondary' && <Icon name="right-arrow" />}
-						</a>
-					))}
+				{actions.map(({ link, text }) => (
+					<a href={link} class="gw-button primary">
+						{text}
+						<Icon name="right-arrow" />
+					</a>
+				))}
 			</div>
-			<div class="hero-terminal" data-install-terminal>
-				<div class="terminal-header">
-					<span>{english ? 'Linux server · root access' : 'Linux-сервер · доступ root'}</span>
-					<button
-						type="button"
-						data-install-copy
-						data-copied-label={english ? 'Copied' : 'Скопировано'}
-						data-failed-label={
-							english ? 'Select the command to copy it' : 'Выделите команду для копирования'
-						}
-						hidden
-					>
-						<svg
-							class="copy-icon copy-icon-idle"
-							viewBox="0 0 24 24"
-							width="15"
-							height="15"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="2"
-							stroke-linecap="round"
-							stroke-linejoin="round"
-							aria-hidden="true"
-						>
-							<rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-							<path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-						</svg>
-						<svg
-							class="copy-icon copy-icon-done"
-							viewBox="0 0 24 24"
-							width="15"
-							height="15"
-							fill="none"
-							stroke="currentColor"
-							stroke-width="2.2"
-							stroke-linecap="round"
-							stroke-linejoin="round"
-							aria-hidden="true"
-						>
-							<polyline points="20 6 9 17 4 12" />
-						</svg>
-						<span data-install-copy-label>{english ? 'Copy' : 'Скопировать'}</span>
-					</button>
-				</div>
-				<div class="terminal-command">
-					<span class="terminal-prompt" aria-hidden="true">
-						$
-					</span>
-					<div class="terminal-line">
-						<code data-install-source>{install}</code>
-						<code class="terminal-typed" data-install-typed aria-hidden="true" hidden></code>
-					</div>
-				</div>
-				<span class="terminal-status" data-install-status role="status"></span>
-			</div>
+			<InstallCommand compact english={english} />
 			<div class="hero-brands">
 				<p>
 					{english ? 'Trusted by people who did not trust' : 'Нам доверяют те, кто не доверяет'}
@@ -126,86 +65,66 @@ const brands = [
 				</ul>
 			</div>
 		</div>
+		<WaveRibbons />
 	</section>
 )}
 
-<script>
-import '../scripts/home-intro';
-</script>
-
 <style>
 .gowave-hero {
-	display: grid;
-	place-items: center;
-	min-height: min(52rem, calc(100svh - var(--sl-nav-height)));
-	padding-block: clamp(2.5rem, 8vh, 6rem);
-	text-align: center;
-}
-
-.hero-field {
-	position: absolute;
-	z-index: -1;
-	inset: 0;
-	inset-inline: calc(50% - 50cqw);
-	overflow: clip;
-	pointer-events: none;
-	max-height: 85rem;
-	background:
-		radial-gradient(
-			ellipse at 10% 12%,
-			color-mix(in srgb, #00a5b7 19%, transparent),
-			transparent 49%
-		),
-		radial-gradient(
-			ellipse at 85% 95%,
-			color-mix(in srgb, #df825f 14%, transparent),
-			transparent 48%
-		);
-}
-
-.hero-copy {
 	position: relative;
 	isolation: isolate;
-	width: min(100%, 44rem);
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	place-items: center;
+	min-height: clamp(42rem, calc(97svh - var(--sl-nav-height)), 58rem);
+	padding-block: 4rem;
+}
+.hero-copy {
+	width: 100%;
+	min-width: 0;
+	text-align: center;
+}
+.hero-logo {
+	display: flex;
+	width: fit-content;
+	align-items: center;
+	gap: 0.26em;
+	margin-inline: auto;
+	color: var(--gw-heading);
+	font-size: clamp(2.5rem, 1.5rem + 4.2vw, 5.25rem);
+	font-weight: 680;
+	letter-spacing: -0.05em;
+	line-height: 1;
+}
+.hero-logo :global(svg) {
+	display: block;
+	flex: none;
+	width: 0.9em;
+	height: 0.9em;
+	translate: 0 -0.04em;
 }
 
-.gowave-hero h1 {
-	max-width: 32ch;
-	margin: clamp(1.15rem, 3vw, 2rem) auto 0;
-	color: var(--sl-color-gray-1);
-	font-size: clamp(1.15rem, 2.45vw, 1.65rem);
-	font-weight: 550;
-	line-height: 1.35;
+:global([data-theme="light"]) .hero-logo :global([fill="#e5f4f9"]) {
+	fill: #133f5c;
+}
+
+h1 {
+	margin: clamp(1.6rem, 3vw, 2.4rem) 0 0;
+	color: var(--gw-heading);
+	font-size: clamp(2rem, 3.4vw, 3.25rem);
+	font-weight: 580;
+	letter-spacing: -0.055em;
+	line-height: 1.04;
 	text-wrap: balance;
 }
 
-.wordmark {
-	position: relative;
-	display: block;
-	width: min(100%, 37rem);
-	margin-inline: auto;
-	aspect-ratio: 4018 / 830;
-}
-
-.wordmark :global(svg) {
-	display: block;
-	width: 100%;
-	height: auto;
-	overflow: visible;
-}
-
-.wordmark :global(.wordmark-part) {
-	transform-box: fill-box;
-	transform-origin: center;
-	will-change: transform, opacity;
-}
-
-.wordmark :global(.wordmark-shimmer) {
-	pointer-events: none;
-}
-
-:global([data-theme="light"]) .wordmark :global([fill="#e5f4f9"]) {
-	fill: #133f5c;
+.hero-copy > p {
+	max-width: min(44ch, 50vw);
+	margin: 1.25rem auto 0;
+	font-size: clamp(1rem, 1.35vw, 1.22rem);
+	color: var(--gw-muted);
+	line-height: 1.5;
+	text-wrap: pretty;
 }
 
 .hero-actions {
@@ -213,138 +132,7 @@ import '../scripts/home-intro';
 	flex-wrap: wrap;
 	justify-content: center;
 	gap: 0.75rem;
-	margin-top: 1.4rem;
-}
-
-.hero-action {
-	display: inline-flex;
-	min-height: 3rem;
-	align-items: center;
-	justify-content: center;
-	gap: 0.65rem;
-	padding: 0.55rem 1.15rem;
-	border: 1px solid var(--sl-color-gray-5);
-	border-radius: var(--gowave-radius);
-	background: var(--sl-color-bg-nav);
-	color: var(--sl-color-white);
-	font-size: 0.94rem;
-	font-weight: 650;
-	text-decoration: none;
-}
-
-.primary {
-	border-color: var(--gowave-button);
-	background: var(--gowave-button);
-	color: var(--gowave-button-text);
-}
-
-.hero-action:hover {
-	border-color: var(--sl-color-accent);
-}
-
-.hero-terminal {
-	position: relative;
-	margin-top: clamp(1.75rem, 5vh, 3rem);
-	overflow: hidden;
-	border: 1px solid var(--home-outline);
-	border-radius: var(--gowave-radius);
-	background: color-mix(in srgb, var(--sl-color-bg-nav) 91%, transparent);
-	text-align: start;
-}
-
-.terminal-header {
-	display: flex;
-	min-height: 2.75rem;
-	align-items: center;
-	justify-content: space-between;
-	gap: 0.6rem;
-	padding-inline: clamp(0.65rem, 2vw, 1rem);
-	border-bottom: 1px solid var(--sl-color-gray-5);
-	color: var(--sl-color-gray-2);
-	font-size: var(--sl-text-sm);
-}
-
-.terminal-header button {
-	display: inline-flex;
-	min-height: 2rem;
-	align-items: center;
-	gap: 0.4rem;
-	padding: 0.2rem 0.55rem;
-	border: 0;
-	border-radius: 0.275rem;
-	background: transparent;
-	color: var(--sl-color-text-accent);
-	font: inherit;
-	cursor: pointer;
-}
-
-.terminal-header button[hidden],
-.terminal-header button[data-copied] .copy-icon-idle,
-.terminal-header button:not([data-copied]) .copy-icon-done {
-	display: none;
-}
-
-.terminal-header .copy-icon {
-	flex: none;
-}
-
-.terminal-header button:hover {
-	background: var(--sl-color-accent-low);
-}
-
-.terminal-command {
-	display: flex;
-	gap: 0.65rem;
-	padding: 0.85rem clamp(0.65rem, 2vw, 1rem);
-	color: var(--sl-color-white);
-	font-family: var(--sl-font-mono);
-	font-size: 0.875rem;
-	line-height: 1.65;
-}
-
-.terminal-prompt {
-	color: var(--sl-color-text-accent);
-}
-
-.terminal-line {
-	display: grid;
-	min-width: 0;
-}
-
-.terminal-line code {
-	grid-area: 1 / 1;
-	overflow-wrap: anywhere;
-	font: inherit;
-}
-
-.terminal-typed[hidden] {
-	display: none;
-}
-
-.terminal-typed.is-typing::after {
-	content: "";
-	display: inline-block;
-	width: 0.5em;
-	height: 1.05em;
-	margin-inline-start: 0.12em;
-	vertical-align: -0.15em;
-	background: var(--sl-color-text-accent);
-	animation: terminal-caret 0.85s steps(2, start) infinite;
-}
-
-@keyframes terminal-caret {
-	to {
-		opacity: 0;
-	}
-}
-
-.terminal-status {
-	position: absolute;
-	width: 1px;
-	height: 1px;
-	overflow: hidden;
-	clip-path: inset(50%);
-	white-space: nowrap;
+	margin-block: 2rem 1rem;
 }
 
 .hero-brands {
@@ -353,7 +141,7 @@ import '../scripts/home-intro';
 
 .hero-brands p {
 	margin: 0;
-	color: var(--sl-color-gray-3);
+	color: var(--gw-muted);
 	font-size: var(--sl-text-sm);
 }
 
@@ -372,9 +160,9 @@ import '../scripts/home-intro';
 	align-items: center;
 	justify-content: center;
 	gap: 0.45rem;
-	color: var(--sl-color-gray-2);
-	font-size: clamp(1rem, 2.4vw, 1.3rem);
-	font-weight: 650;
+	color: var(--gw-text);
+	font-size: clamp(1rem, 1.5vw, 1.2rem);
+	font-weight: 580;
 }
 
 .brand-mark {
@@ -383,31 +171,84 @@ import '../scripts/home-intro';
 	fill: currentColor;
 }
 
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-	.hero-action {
-		transition:
-			transform 140ms ease,
-			border-color 140ms ease;
+.missing {
+	padding-block: 15vh;
+}
+
+.missing h1 {
+	font-size: clamp(6rem, 15vw, 12rem);
+}
+
+.missing p {
+	margin-block: 1rem 2rem;
+}
+
+@media (width < 60rem) {
+	.gowave-hero {
+		min-height: auto;
+		padding-block: clamp(2.5rem, 7svh, 5rem) 0;
+	}
+	h1 {
+		font-size: clamp(1.875rem, 7.8vw, 2.75rem);
+		margin-top: 1.5rem;
+	}
+	.hero-copy > p {
+		max-width: 42ch;
+		margin-top: 1rem;
+	}
+	.hero-actions {
+		margin-block: 1.5rem 0.875rem;
+	}
+}
+@media (width < 38rem) {
+	.hero-brands ul {
+		grid-template-columns: repeat(2, max-content);
+	}
+	.hero-brands li {
+		justify-content: flex-start;
+	}
+}
+@media (width < 32rem) {
+	.hero-actions {
+		gap: 0.5rem;
 	}
 
-	.hero-action:hover {
-		transform: translateY(-2px);
-	}
-
-	.hero-action:active {
-		transform: translateY(0);
+	.hero-actions :global(.gw-button) {
+		font-size: 0.95rem;
+		padding-inline: 1.25rem;
+		gap: 0.55rem;
 	}
 }
 
-@media (max-width: 30rem) {
-	.hero-actions {
-		flex-direction: column;
-		max-width: 18rem;
-		margin-inline: auto;
+@media (prefers-reduced-motion: no-preference) {
+	.hero-copy > :global(*) {
+		animation: arrive 550ms var(--gw-ease) backwards;
 	}
 
-	.hero-brands ul {
-		grid-template-columns: repeat(2, max-content);
+	.hero-copy h1 {
+		animation-delay: 80ms;
+	}
+
+	.hero-copy > p {
+		animation-delay: 140ms;
+	}
+
+	.hero-actions {
+		animation-delay: 190ms;
+	}
+
+	.hero-copy > :global(.install-terminal) {
+		animation-delay: 230ms;
+	}
+
+	.hero-brands {
+		animation-delay: 340ms;
+	}
+	@keyframes arrive {
+		from {
+			transform: translateY(10px);
+			opacity: 0.25;
+		}
 	}
 }
 </style>

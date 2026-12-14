@@ -56,11 +56,11 @@ Run `gowave-node core update` to replace an existing `rw-core.local`, including 
 
 ### From an Xray profile
 
-Use a Gowave Node build that includes [commit `b62d4e9`](https://github.com/aaaSaZaN/gowave-node/commit/b62d4e9e881344103fdee399ecdf3951a13b2a13).
+Requires [Gowave Node v1.1.7+](https://github.com/aaaSaZaN/gowave-node/releases/tag/v1.1.7).
 
 Add `geodata.assets` at the top level of the Xray profile JSON in the panel. Set `url` to a direct HTTPS link to a `.dat` or `.dat.gz` file. Set `file` to the destination filename with a `.dat` extension and no directory path. The node decompresses gzip downloads.
 
-```json
+```json ins="https://example.com/geodata/custom-geosite.dat.gz"
 {
   "geodata": {
     "assets": [
@@ -76,6 +76,8 @@ Add `geodata.assets` at the top level of the Xray profile JSON in the panel. Set
 Replace the example URL and refer to a group from the file in your routing rules, such as `ext:custom-geosite.dat:example`.
 
 Save the profile and apply it to the relevant nodes. Each node downloads the files before validating the configuration and starting Xray. Profile files take precedence over local files with the same name. The node restores the previous files if validation fails or Xray fails to start.
+
+Geodata and custom core downloads during restart are staged outside the controller lock with a 15-second idle stall timeout, so stalled downloads fail fast without blocking control operations and roll back cleanly without stopping the running Xray instance.
 
 To fetch a newer file at the same URL, force an Xray restart from the panel.
 

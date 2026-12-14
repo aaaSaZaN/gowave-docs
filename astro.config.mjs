@@ -26,12 +26,35 @@ export default defineConfig({
 			],
 			editLink: { baseUrl: 'https://github.com/aaaSaZaN/gowave-docs/edit/main/' },
 			customCss: ['./src/styles/custom.css'],
+			expressiveCode: {
+				// ClientRouter preloads head styles only. A late stylesheet inside the first
+				// code block would reflow the new article after the swap.
+				emitExternalStylesheet: false,
+				defaultProps: { wrap: true },
+				styleOverrides: {
+					borderRadius: 'var(--gowave-radius)',
+					borderColor: 'var(--gw-border)',
+					codePaddingBlock: '1rem',
+				},
+				plugins: [
+					{
+						name: 'Gowave code labels',
+						hooks: {
+							preprocessCode({ codeBlock }) {
+								codeBlock.props.title ??= codeBlock.language;
+							},
+						},
+					},
+				],
+			},
 			components: {
+				Head: './src/components/DocsHead.astro',
+				PageFrame: './src/components/DocsFrame.astro',
 				Header: './src/components/SiteHeader.astro',
 				Hero: './src/components/HomeHero.astro',
 				Sidebar: './src/components/DocsSidebar.astro',
 				PageTitle: './src/components/DocsPageTitle.astro',
-				TableOfContents: './src/components/DocsTableOfContents.astro',
+				PageSidebar: './src/components/DocsTableOfContents.astro',
 			},
 			sidebar: [
 				{
@@ -61,7 +84,14 @@ export default defineConfig({
 							translations: { en: 'Go node' },
 							items: ['install/node/install', 'install/node/configuration', 'install/node/cli'],
 						},
-						'install/subscription-page',
+						{
+							label: 'Страница подписки',
+							translations: { en: 'Subscription page' },
+							items: [
+								'install/subscription-page/same-server',
+								'install/subscription-page/separate-server',
+							],
+						},
 						'install/updating',
 					],
 				},

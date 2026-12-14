@@ -64,7 +64,7 @@ Messages go to chats by event type:
 
 By default every event goes to every enabled channel. To turn some off or send an event to an extra address, create `notifications-config.yml`:
 
-```yaml
+```yaml title="notifications-config.yml" ins="https://alerts.example.com/hook"
 events:
   user.modified:
     telegram: false

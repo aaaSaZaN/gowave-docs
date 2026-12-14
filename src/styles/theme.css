@@ -1,36 +1,139 @@
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+
 :root {
+	--gw-font: "Geist Variable", system-ui, sans-serif;
+	--gw-mono: "Geist Mono Variable", ui-monospace, monospace;
+	--gw-ease: cubic-bezier(0.23, 1, 0.32, 1);
 	--gowave-radius: 0.5rem;
-	--gowave-glow: #103449;
-	--gowave-button: #65daf0;
-	--gowave-button-text: #071b25;
-	--gw-heading: #e5f4f9;
-	--gw-text: #d3e6ee;
-	--gw-muted: #acbfcb;
-	--gw-quiet: #92acbd;
-	--gw-border-strong: #496376;
-	--gw-border: #274152;
-	--gw-surface: #132735;
-	--gw-bg: #0a1620;
-	--gw-accent-soft: #123849;
-	--gw-accent: #45bdd5;
-	--gw-accent-text: #81dff1;
-	--gw-code: #172e3e;
+	--gw-heading: #f5f5f5;
+	--gw-text: #d7dadf;
+	--gw-muted: #b6b9c1;
+	--gw-quiet: #969aa3;
+	--gw-border-strong: #51555e;
+	--gw-border: #2e3036;
+	--gw-surface: #1a1b1f;
+	--gw-bg: #101113;
+	--gw-accent-soft: #163237;
+	--gw-accent: #60e4ed;
+	--gw-accent-text: #74e6eb;
+	--gw-coral: #ff8466;
+	--gw-code: #232529;
+	--gw-on-accent: #0c2123;
+	--gw-blue: #428efa;
+	--gw-on-blue: #ffffff;
+	--gw-max-width: 80rem;
+	--gw-gutter: clamp(1.25rem, 5.6vw, 5rem);
+	--gw-nav-height: 4.5rem;
 }
 
 :root[data-theme="light"] {
-	--gowave-glow: #d4f1f8;
-	--gowave-button: #075874;
-	--gowave-button-text: #f1fbff;
-	--gw-heading: #123044;
-	--gw-text: #213e50;
-	--gw-muted: #335263;
-	--gw-quiet: #476476;
-	--gw-border-strong: #8097a4;
-	--gw-border: #c5dbe5;
-	--gw-surface: #e1eff5;
-	--gw-bg: #f8fcfe;
-	--gw-accent-soft: #d6edf5;
-	--gw-accent: #006887;
-	--gw-accent-text: #075874;
-	--gw-code: #e1eff5;
+	--gw-heading: #11151a;
+	--gw-text: #30343b;
+	--gw-muted: #515761;
+	--gw-quiet: #646975;
+	--gw-border-strong: #939ba3;
+	--gw-border: #dce0e3;
+	--gw-surface: #f3f5f6;
+	--gw-bg: #fdfefd;
+	--gw-accent-soft: #d8f6f7;
+	--gw-accent: #00737e;
+	--gw-accent-text: #006a74;
+	--gw-coral: #bf4223;
+	--gw-code: #eef0f2;
+	--gw-on-accent: #fff;
+	--gw-blue: #206ccc;
+	--gw-on-blue: #ffffff;
+}
+
+@media (width < 50rem) {
+	:root {
+		--gw-nav-height: 3.75rem;
+	}
+}
+
+::selection {
+	background: var(--gw-accent);
+	color: var(--gw-on-accent);
+}
+
+.gw-button {
+	display: inline-flex;
+	min-height: 3.125rem;
+	align-items: center;
+	justify-content: center;
+	gap: 0.75rem;
+	padding: 0.65rem 1.3rem;
+	border: 1px solid var(--gw-border-strong);
+	border-radius: var(--gowave-radius);
+	background: transparent;
+	color: var(--gw-heading);
+	font: 570 1rem / 1.3 var(--gw-font);
+	letter-spacing: -0.02em;
+	text-decoration: none;
+	white-space: nowrap;
+	transition:
+		background-color 150ms ease,
+		border-color 150ms ease;
+}
+
+.gw-button.primary {
+	border-color: transparent;
+	background: var(--gw-blue);
+	color: var(--gw-on-blue);
+	font-weight: 600;
+	box-shadow:
+		inset 0 1px 0 rgba(255, 255, 255, 0.16),
+		0 8px 24px -10px color-mix(in srgb, var(--gw-blue) 65%, transparent);
+}
+
+.gw-button.compact {
+	min-height: 2.75rem;
+	padding: 0.5rem 1rem;
+	gap: 0.5rem;
+	font-size: 0.9125rem;
+}
+
+.gw-button svg {
+	width: 1.2em;
+	height: 1.2em;
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.gw-button:hover {
+		border-color: var(--gw-muted);
+		background: var(--gw-surface);
+		color: var(--gw-heading);
+	}
+
+	.gw-button.primary:hover {
+		border-color: transparent;
+		background: color-mix(in srgb, var(--gw-blue) 86%, #fff);
+		color: var(--gw-on-blue);
+	}
+
+	:root[data-theme="light"] .gw-button.primary:hover {
+		background: color-mix(in srgb, var(--gw-blue) 86%, #000);
+		color: var(--gw-on-blue);
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.gw-button,
+	.gw-button svg {
+		transition:
+			transform 150ms var(--gw-ease),
+			background-color 150ms ease,
+			border-color 150ms ease;
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		.gw-button:hover svg {
+			transform: translateX(3px);
+		}
+	}
+
+	.gw-button:active {
+		transform: scale(0.97);
+	}
 }

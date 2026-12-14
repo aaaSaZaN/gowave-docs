@@ -19,91 +19,183 @@ const names: Record<string, { ru: string; en: string }> = {
 };
 const order = ['reads', 'subscriptions', 'mixed', 'writes', 'user-list', 'user-detail', 'stats'];
 const number = (value: number, digits = 0) =>
-	new Intl.NumberFormat(lang === 'ru' ? 'ru-RU' : 'en-US', { maximumFractionDigits: digits, minimumFractionDigits: digits }).format(value);
+	new Intl.NumberFormat(lang === 'ru' ? 'ru-RU' : 'en-US', {
+		maximumFractionDigits: digits,
+		minimumFractionDigits: digits,
+	}).format(value);
 const rows = [...tables[kind]].sort(
 	(a, b) => order.indexOf(a.workload) - order.indexOf(b.workload) || a.level - b.level,
 );
 const text = {
-	ru: { workload: 'Нагрузка', clients: 'Клиенты', rate: 'Запросов/с', rps: 'запросов/с', ratio: 'Gowave / Remnawave', failed: 'не уложилась в SLO' },
-	en: { workload: 'Workload', clients: 'Clients', rate: 'Requests/s', rps: 'requests/s', ratio: 'Gowave / Remnawave', failed: 'SLO failed' },
+	ru: {
+		workload: 'Нагрузка',
+		clients: 'Клиенты',
+		rate: 'Запросов/с',
+		rps: 'запросов/с',
+		ms: 'мс',
+		failed: 'не уложилась в SLO',
+	},
+	en: {
+		workload: 'Workload',
+		clients: 'Clients',
+		rate: 'Requests/s',
+		rps: 'requests/s',
+		ms: 'ms',
+		failed: 'SLO failed',
+	},
 }[lang];
 ---
 
-<div class="bench-table">
+<section class="bench-table" aria-label={kind === 'concurrency' ? text.clients : text.rate}>
 	<table>
 		<thead>
-			{
-				kind === 'concurrency' ? (
+			{kind === 'concurrency' ? (
+				<tr>
+					<th>{text.workload}</th>
+					<th>{text.clients}</th>
+					<th>
+						Gowave
+						<br />
+						{text.rps}
+					</th>
+					<th>
+						p99
+						<br />
+						{text.ms}
+					</th>
+					<th>
+						Remnawave
+						<br />
+						{text.rps}
+					</th>
+					<th>
+						p99
+						<br />
+						{text.ms}
+					</th>
+					<th>
+						Gowave /<br />
+						Remnawave
+					</th>
+				</tr>
+			) : (
+				<tr>
+					<th>{text.workload}</th>
+					<th>{text.rate}</th>
+					<th>
+						Gowave
+						<br />
+						p50 / p99, {text.ms}
+					</th>
+					<th>
+						Remnawave
+						<br />
+						p50 / p99, {text.ms}
+					</th>
+				</tr>
+			)}
+		</thead>
+		<tbody>
+			{rows.map((row) => {
+				const { gowave, remnawave } = row;
+				return 'rps' in gowave && 'rps' in remnawave ? (
 					<tr>
-						<th>{text.workload}</th>
-						<th>{text.clients}</th>
-						<th>Gowave, {text.rps}</th>
-						<th>p99, ms</th>
-						<th>Remnawave, {text.rps}</th>
-						<th>p99, ms</th>
-						<th>{text.ratio}</th>
+						<td>{names[row.workload][lang]}</td>
+						<td>{row.level}</td>
+						<td>
+							{number(gowave.rps)}
+							{!gowave.passed && <span title={text.failed}> †</span>}
+						</td>
+						<td>{number(gowave.p99, 1)}</td>
+						<td>
+							{number(remnawave.rps)}
+							{!remnawave.passed && <span title={text.failed}> †</span>}
+						</td>
+						<td>{number(remnawave.p99, 1)}</td>
+						<td class:list={{ worse: gowave.rps < remnawave.rps }}>
+							{number(gowave.rps / remnawave.rps, 2)}×
+						</td>
 					</tr>
 				) : (
 					<tr>
-						<th>{text.workload}</th>
-						<th>{text.rate}</th>
-						<th>Gowave p50 / p99, ms</th>
-						<th>Remnawave p50 / p99, ms</th>
+						<td>{names[row.workload][lang]}</td>
+						<td>{row.level}</td>
+						<td>
+							{number(gowave.p50, 1)} / {number(gowave.p99, 1)}
+						</td>
+						<td>
+							{number(remnawave.p50, 1)} / {number(remnawave.p99, 1)}
+							{!remnawave.passed && <span title={text.failed}> †</span>}
+						</td>
 					</tr>
-				)
-			}
-		</thead>
-		<tbody>
-			{
-				rows.map((row: any) =>
-					kind === 'concurrency' ? (
-						<tr>
-							<td>{names[row.workload][lang]}</td>
-							<td>{row.level}</td>
-							<td>
-								{number(row.gowave.rps)}
-								{!row.gowave.passed && <span title={text.failed}> †</span>}
-							</td>
-							<td>{number(row.gowave.p99, 1)}</td>
-							<td>
-								{number(row.remnawave.rps)}
-								{!row.remnawave.passed && <span title={text.failed}> †</span>}
-							</td>
-							<td>{number(row.remnawave.p99, 1)}</td>
-							<td class:list={{ worse: row.gowave.rps < row.remnawave.rps }}>
-								{number(row.gowave.rps / row.remnawave.rps, 2)}×
-							</td>
-						</tr>
-					) : (
-						<tr>
-							<td>{names[row.workload][lang]}</td>
-							<td>{row.level}</td>
-							<td>
-								{number(row.gowave.p50, 1)} / {number(row.gowave.p99, 1)}
-							</td>
-							<td>
-								{number(row.remnawave.p50, 1)} / {number(row.remnawave.p99, 1)}
-								{!row.remnawave.passed && <span title={text.failed}> †</span>}
-							</td>
-						</tr>
-					),
-				)
-			}
+				);
+			})}
 		</tbody>
 	</table>
-</div>
+</section>
 
 <style>
+.bench-table {
+	--label-width: 8.75rem;
+	overflow-x: auto;
+	scrollbar-width: thin;
+	scroll-padding-inline-start: var(--label-width);
+	scroll-snap-type: x proximity;
+	border: 1px solid var(--gw-border);
+	border-radius: var(--gowave-radius);
+}
+
+td {
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.bench-table table {
+	display: table;
+	width: 100%;
+}
+
+.bench-table tr > :first-child {
+	position: sticky;
+	left: 0;
+	width: var(--label-width);
+	min-width: var(--label-width);
+	max-width: var(--label-width);
+	white-space: normal;
+	overflow-wrap: anywhere;
+	background: var(--gw-surface);
+	box-shadow: 1px 0 var(--gw-border);
+}
+
+.bench-table tr > :not(:first-child) {
+	text-align: right;
+}
+.bench-table th {
+	scroll-snap-align: start;
+	white-space: nowrap;
+	vertical-align: bottom;
+	line-height: 1.4;
+}
+.bench-table :is(td, th) {
+	padding: 0.75rem 0.625rem;
+}
+.bench-table td:not(:first-child) {
+	font-family: var(--gw-mono);
+}
+
+.worse {
+	color: var(--sl-color-orange-high, #d97706);
+	font-weight: 600;
+}
+@media (width < 32rem) {
 	.bench-table {
-		overflow-x: auto;
+		--label-width: 7rem;
 	}
-	td,
-	th {
-		font-variant-numeric: tabular-nums;
-		white-space: nowrap;
+	.bench-table table {
+		font-size: 0.8125rem;
 	}
-	.worse {
-		color: var(--sl-color-orange-high, #d97706);
-		font-weight: 600;
+	.bench-table :is(td, th) {
+		padding-inline: 0.375rem;
 	}
+}
 </style>

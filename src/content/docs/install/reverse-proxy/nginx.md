@@ -1,13 +1,46 @@
 ---
 title: Nginx
-description: HTTPS для панели через Nginx и Certbot.
+description: Установка и настройка Nginx с Certbot для панели Gowave.
 sidebar:
   order: 3
 ---
 
+Выполняйте команды от root. Во всех примерах замените `panel.yourdomain.com` на домен панели.
+
+## Установка Nginx
+
+### Debian / Ubuntu
+
+```bash
+apt update
+apt install -y nginx
+```
+
+Если стандартная заглушка на порту 80 не нужна (и чтобы она не мешала проверке HTTP-01), удалите её симлинк:
+
+```bash
+rm -f /etc/nginx/sites-enabled/default
+```
+
+### RHEL-like
+
+```bash
+dnf install -y nginx
+```
+
+Если SELinux работает в режиме `Enforcing` (проверить командой `getenforce`), разрешите Nginx проксировать запросы на локальный порт панели:
+
+```bash
+setsebool -P httpd_can_network_connect 1
+```
+
+Если будете выпускать сертификат через HTTP-01, уберите или закомментируйте стандартный блок `server` на порту 80 внутри `/etc/nginx/nginx.conf`.
+
+Версию установленного Nginx можно посмотреть командой `nginx -v`: она пригодится при настройке HTTP/2 и `ssl_reject_handshake` ниже.
+
 ## Сертификат
 
-Выполняйте команды от root. Замените `panel.yourdomain.com` на домен панели. DNS-01 подтверждает владение доменом через TXT-запись и не требует входящих соединений на порты 80 и 443.
+DNS-01 подтверждает владение доменом через TXT-запись и не требует входящих соединений на порты 80 и 443.
 
 ### DNS-01 с автоматическим продлением
 
@@ -34,11 +67,11 @@ install -m 600 /dev/null /root/.secrets/certbot/cloudflare.ini
 nano /root/.secrets/certbot/cloudflare.ini
 ```
 
-```ini
+```ini title="/root/.secrets/certbot/cloudflare.ini" ins="YOUR_CLOUDFLARE_API_TOKEN"
 dns_cloudflare_api_token = YOUR_CLOUDFLARE_API_TOKEN
 ```
 
-```bash
+```bash ins="panel.yourdomain.com"
 certbot certonly --dns-cloudflare \
     --dns-cloudflare-credentials /root/.secrets/certbot/cloudflare.ini \
     --dns-cloudflare-propagation-seconds 60 \
@@ -49,22 +82,22 @@ certbot certonly --dns-cloudflare \
 
 Если у провайдера нет API-плагина, установите `certbot` через `apt install certbot` или `dnf install certbot` (с подключённым EPEL) и выполните:
 
-```bash
+```bash ins="panel.yourdomain.com"
 certbot certonly --manual --preferred-challenges dns --cert-name panel.yourdomain.com -d panel.yourdomain.com
 ```
 
-Certbot покажет имя TXT-записи `_acme-challenge.panel.yourdomain.com` и её значение. Добавьте запись у DNS-провайдера, дождитесь её появления в публичном DNS и нажмите Enter в Certbot. После проверки запись можно удалить. Без authentication hooks при каждом продлении потребуется повторять ручную проверку.
+Certbot покажет имя TXT-записи `_acme-challenge.panel.yourdomain.com` и её значение. Добавьте запись у DNS-провайдера, дождитесь её появления в публичном DNS и нажмите Enter в Certbot. После проверки её можно удалить. Без authentication hooks при каждом продлении потребуется повторять ручную проверку.
 
 ### Альтернатива: HTTP-01
 
-Обычный способ также доступен. Направьте A/AAAA-записи домена на этот сервер, откройте порт 80/TCP в файрволе и проверьте, что он свободен:
+Обычный способ также доступен. Направьте A/AAAA-записи домена на этот сервер, откройте порт 80/TCP в файрволе и убедитесь, что он свободен. Если Nginx уже запущен и слушает порт 80, сначала остановите его командой `systemctl stop nginx` или отключите сайты на порту 80:
 
-```bash
+```bash ins="panel.yourdomain.com"
 ss -ltnp 'sport = :80'
 certbot certonly --standalone --preferred-challenges http --cert-name panel.yourdomain.com -d panel.yourdomain.com
 ```
 
-Отключите стандартный сайт Nginx и другие конфиги, которые слушают порт 80. Certbot временно занимает этот порт для проверки. Конфиги ниже обслуживают только HTTPS.
+Certbot временно занимает порт 80 для проверки. Конфигурация ниже обслуживает только HTTPS, поэтому при последующих продлениях порт 80 остаётся свободным.
 
 ### Продление
 
@@ -92,7 +125,7 @@ certbot renew --dry-run
 
 `/etc/nginx/conf.d/gowave.conf`:
 
-```nginx
+```nginx title="/etc/nginx/conf.d/gowave.conf" ins="panel.yourdomain.com"
 map $http_upgrade $connection_upgrade {
     default upgrade;
     "" close;
@@ -128,6 +161,8 @@ server {
         proxy_set_header X-Forwarded-Proto $scheme;
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection $connection_upgrade;
+        proxy_read_timeout 1h;
+        proxy_send_timeout 1h;
     }
 
     ssl_protocols TLSv1.2 TLSv1.3;
@@ -156,10 +191,32 @@ server {
 }
 ```
 
-`ssl_reject_handshake` работает в Nginx 1.19.4 и новее, `http2 on` - в 1.25.1 и новее (на старых версиях пишите `listen 443 ssl http2;`).
+`ssl_reject_handshake` работает в Nginx 1.19.4 и новее, `http2 on` - в 1.25.1 и новее (на старых версиях пишите `listen 443 ssl http2;`). Увеличенные таймауты `proxy_read_timeout` и `proxy_send_timeout` не дают обрывать долгие WebSocket-сессии SSH-терминала нод.
+
+`application/wasm` в `gzip_types` нужен для валидатора Xray в редакторе профилей: это Xray-core, собранный в WebAssembly (около 60 МБ). Он скачивается и работает только в браузере администратора при открытии редактора, в памяти сервера не держится. Панель уже отдаёт его сжатым (около 12 МБ), а Nginx не сжимает такие ответы повторно.
+
+## Запуск и проверка
+
+Проверьте конфигурацию, включите автозапуск и запустите или перезагрузите Nginx:
 
 ```bash
-nginx -t && systemctl reload nginx
+nginx -t
+systemctl enable nginx
+systemctl reload-or-restart nginx
+systemctl status nginx
 ```
 
-`application/wasm` в `gzip_types` нужен для валидатора Xray в редакторе профилей: это Xray-core, собранный в WebAssembly (~60 МБ). Он скачивается и работает только в браузере администратора при открытии редактора, в памяти сервера не держится. Панель уже отдаёт его сжатым (~12 МБ), а Nginx не сжимает такие ответы повторно.
+Убедитесь, что панель открывается по `https://panel.yourdomain.com`, а автопродление сертификата проходит без ошибок:
+
+```bash
+certbot renew --dry-run
+```
+
+Если что-то не работает, смотрите ошибки Nginx в логах:
+
+```bash
+tail -n 50 /var/log/nginx/gowave.error.log
+journalctl -u nginx -n 50 --no-pager
+```
+
+После будущих правок конфига перечитывайте его командой `nginx -t && systemctl reload nginx`.

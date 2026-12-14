@@ -74,9 +74,9 @@ A squad groups inbounds and grants access to users. Without a squad, a client wi
 
 ## Step 8. Subscription page and client
 
-To allow users to receive working configurations, QR codes, and import profiles into client apps, set up the [subscription page](../../install/subscription-page/). This is the standard way to deliver configs to clients.
+To allow users to receive working configurations, QR codes, and import profiles into client apps, set up the [subscription page](../../install/subscription-page/same-server/). This is the standard way to deliver configs to clients.
 
-1. Deploy the subscription page container following the [guide](../../install/subscription-page/).
+1. Deploy the subscription page container [on the panel server](../../install/subscription-page/same-server/) or [on a separate server](../../install/subscription-page/separate-server/).
 2. Open the user's personal link: `https://sub.<your-domain>/<shortUuid>`.
 3. Choose the preferred client app (Happ, Streisand, v2rayN, v2rayNG, Nekobox, Shadowrocket) and click "Add to app" or scan the QR code.
 

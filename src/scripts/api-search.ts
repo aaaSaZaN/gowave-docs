@@ -69,6 +69,12 @@ const searchLabel = search?.labels?.[0];
 if (searchLabel) searchLabel.hidden = false;
 if (searchRow) searchRow.hidden = false;
 search?.addEventListener('input', filter);
+window.addEventListener('keydown', (event) => {
+	if (!(event.ctrlKey || event.metaKey) || event.code !== 'KeyK' || !search) return;
+	event.preventDefault();
+	search.focus();
+	search.select();
+});
 method?.addEventListener('change', filter);
 reset?.addEventListener('click', () => {
 	clearFilters();
@@ -141,19 +147,37 @@ if (themePicker) {
 	});
 }
 
+// Keep the large reference page lean. Only tokenize schemas the reader opens.
+function highlightSchema(schema: HTMLDetailsElement) {
+	const code = schema.querySelector('code');
+	if (!code || code.childElementCount) return;
+	const json = code.textContent;
+	const fragment = document.createDocumentFragment();
+	let start = 0;
+	for (const match of json.matchAll(/"(?:[^"\\]|\\.)*"/g)) {
+		const end = match.index + match[0].length;
+		const span = document.createElement('span');
+		span.className = json[end] === ':' ? 'json-key' : 'json-string';
+		span.textContent = match[0];
+		fragment.append(json.slice(start, match.index), span);
+		start = end;
+	}
+	fragment.append(json.slice(start));
+	code.replaceChildren(fragment);
+}
+
 const reference = document.querySelector('main');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 reference?.addEventListener(
 	'toggle',
 	(event) => {
 		const operation = event.target;
-		if (
-			reducedMotion.matches ||
-			!(operation instanceof HTMLDetailsElement) ||
-			!operation.open ||
-			!operation.hasAttribute('data-operation')
-		)
+		if (!(operation instanceof HTMLDetailsElement) || !operation.open) return;
+		if (operation.classList.contains('schema')) {
+			highlightSchema(operation);
 			return;
+		}
+		if (reducedMotion.matches || !operation.hasAttribute('data-operation')) return;
 		const body = operation.querySelector('.operation-body');
 		if (body) animate(body, { opacity: [0.64, 1], duration: 180, ease: 'outQuad' });
 	},

@@ -5,18 +5,15 @@ import Search from '@astrojs/starlight/components/Search.astro';
 import SiteTitle from '@astrojs/starlight/components/SiteTitle.astro';
 import SocialIcons from '@astrojs/starlight/components/SocialIcons.astro';
 import ThemeSelect from '@astrojs/starlight/components/ThemeSelect.astro';
-
-import HeaderWaves from './HeaderWaves.astro';
 import SiteNavigation from './SiteNavigation.astro';
 
 const english = Astro.locals.starlightRoute.lang === 'en';
 ---
 
 <div class="site-header">
-	<HeaderWaves />
 	<SiteTitle />
 	<div class="site-navigation"><SiteNavigation /></div>
-	<div class="site-search"><Search /></div>
+	<div class="site-search" transition:persist="docs-search"><Search /></div>
 	<div class="site-preferences">
 		<SocialIcons />
 		<ThemeSelect />
@@ -31,76 +28,97 @@ const english = Astro.locals.starlightRoute.lang === 'en';
 		<Icon name="bars" />
 	</button>
 	<div id="gowave-site-menu" class="site-menu-panel" popover>
-		<div class="site-navigation-panel"><SiteNavigation stacked /></div>
-		<SocialIcons />
+		<SiteNavigation stacked />
+		<div class="menu-social"><SocialIcons /></div>
 		<ThemeSelect />
 		<LanguageSelect />
 	</div>
 </div>
 
-<script>
-import { waapi } from 'animejs';
-import '../scripts/content-reveal';
-
-const motion = matchMedia('(prefers-reduced-motion: reduce)');
-const blocks = document.querySelectorAll<HTMLElement>(
-	'[data-has-sidebar] main :is(.docs-heading, .sl-markdown-content > :is(p, ul, ol, .sl-heading-wrapper, .expressive-code))',
-);
-
-if (blocks.length && !motion.matches) {
-	const viewport = window.innerHeight;
-	const content = Array.from(blocks)
-		.filter((block) => {
-			const { top, bottom, height } = block.getBoundingClientRect();
-			return top < viewport && bottom > 0 && height <= viewport * 0.65;
-		})
-		.slice(0, 6);
-
-	if (content.length) {
-		const entrance = waapi.animate(content, {
-			opacity: [0.22, 1],
-			duration: 260,
-			ease: 'outCubic',
-			onComplete: (animation) => animation.revert(),
-		});
-		window.addEventListener('pagehide', () => entrance.revert(), { once: true });
-		motion.addEventListener('change', () => entrance.revert(), { once: true });
-	}
-}
-</script>
-
 <style>
 .site-header {
 	display: flex;
 	align-items: center;
-	gap: clamp(0.35rem, 1.6vw, 1.5rem);
+	gap: clamp(0.75rem, 1.8vw, 1.65rem);
 	height: 100%;
-	isolation: isolate;
+}
+
+:global([data-has-hero]) .site-header {
+	max-width: var(--gw-max-width);
+	margin-inline: auto;
 }
 
 .site-header :global(.site-title) {
 	min-height: 2.75rem;
-	gap: 0.45rem;
-	color: var(--sl-color-white);
-	font-size: 1.125rem;
-	font-weight: 720;
-	letter-spacing: -0.035em;
+	gap: 0.55rem;
+	color: var(--gw-heading);
+	font-size: 1.35rem;
+	font-weight: 680;
+	letter-spacing: -0.05em;
+	flex: none;
 }
 
 .site-header :global(.site-title img) {
-	width: 2.25rem;
-	height: 2.25rem;
-	object-fit: contain;
+	width: 2rem;
+	height: 2rem;
 }
 
 .site-search {
 	margin-inline-start: auto;
 }
 
-.site-preferences {
+.site-preferences,
+.menu-social {
 	display: flex;
 	align-items: center;
-	gap: 0.65rem;
+}
+
+.site-preferences :global(a),
+.menu-social :global(a) {
+	margin: 0;
+	padding: 0;
+	width: 2.6rem;
+	height: 2.75rem;
+	align-items: center;
+	justify-content: center;
+	color: var(--gw-muted);
+	font-size: 1.22rem;
+}
+
+.site-preferences :global(a:hover),
+.menu-social :global(a:hover) {
+	color: var(--gw-accent-text);
+}
+
+.site-preferences :global(starlight-theme-select) {
+	padding-left: 0.5rem;
+	margin-left: 0.35rem;
+	border-left: 1px solid var(--gw-border);
+}
+
+.site-preferences :global(starlight-theme-select select) {
+	margin: 0;
+	width: 2.75rem;
+	height: 2.75rem;
+	padding: 0;
+	color: transparent;
+}
+
+.site-preferences :global(starlight-theme-select .label-icon) {
+	left: 50%;
+	transform: translate(-50%, -50%);
+	font-size: 1.18rem;
+}
+
+.site-preferences :global(starlight-theme-select .caret),
+.site-preferences :global(starlight-lang-select .label-icon) {
+	display: none;
+}
+
+.site-preferences :global(starlight-lang-select select) {
+	padding-inline: 0.5rem 1.55rem;
+	width: auto;
+	margin: 0;
 }
 
 .site-menu,
@@ -108,7 +126,7 @@ if (blocks.length && !motion.matches) {
 	display: none;
 }
 
-@media (max-width: 67.99rem) {
+@media (width < 68rem) {
 	.site-navigation,
 	.site-preferences {
 		display: none;
@@ -122,40 +140,59 @@ if (blocks.length && !motion.matches) {
 		place-items: center;
 		border: 0;
 		background: transparent;
-		color: var(--sl-color-white);
-		font-size: 1.2rem;
+		color: var(--gw-heading);
+		font-size: 1.35rem;
 		cursor: pointer;
 	}
 
 	.site-menu-panel:popover-open {
 		position: fixed;
 		inset: var(--sl-nav-height) var(--sl-nav-pad-x) auto auto;
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		width: min(21rem, calc(100vw - 2 * var(--sl-nav-pad-x)));
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		width: min(22rem, calc(100vw - 2 * var(--sl-nav-pad-x)));
+		max-height: calc(100dvh - var(--sl-nav-height) - 0.75rem);
 		margin: 0;
-		padding: 0.9rem;
-		gap: 0.75rem 0.35rem;
-		border: 1px solid var(--sl-color-gray-5);
+		padding: 1rem;
+		gap: 0.75rem;
+		border: 1px solid var(--gw-border);
 		border-radius: var(--gowave-radius);
-		background: var(--sl-color-bg-nav);
-		color: var(--sl-color-white);
-		box-shadow: 0 0.75rem 2rem #00121c30;
+		background: var(--gw-bg);
+		color: var(--gw-heading);
+		box-shadow: 0 1rem 2rem #0002;
 	}
 
-	.site-navigation-panel {
-		grid-column: 1 / -1;
+	.menu-social {
+		width: 100%;
+		padding-top: 0.75rem;
+		border-top: 1px solid var(--gw-border);
 	}
 
-	.site-menu-panel :global(starlight-theme-select),
-	.site-menu-panel :global(starlight-lang-select) {
-		grid-row: 3;
+	@media (prefers-reduced-motion: no-preference) {
+		.site-menu-panel {
+			transform-origin: top right;
+			transition:
+				opacity 180ms var(--gw-ease),
+				transform 180ms var(--gw-ease);
+		}
+
+		@starting-style {
+			.site-menu-panel:popover-open {
+				transform: scale(0.97);
+				opacity: 0;
+			}
+		}
 	}
 }
 
 @media (width < 50rem) {
 	:global([data-has-sidebar]) .site-menu {
 		display: none;
+	}
+	.site-header {
+		gap: 0.25rem;
 	}
 }
 

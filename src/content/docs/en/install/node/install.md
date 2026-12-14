@@ -120,6 +120,8 @@ The node does not initiate outbound connections to the panel. The `gowave-node` 
 
 The connection is secured with mutual TLS (mTLS over TLS 1.3) and RS256 JWT tokens. Certificates and keys are packed inside `SECRET_KEY`.
 
+On every connection (including resumed TLS sessions), the panel verifies the node certificate against its CA, rejects HTTP redirects, and blocks link-local, cloud metadata (`169.254.169.254`), and unspecified addresses (`0.0.0.0`, `::`), while still allowing private networks and explicitly configured `localhost`.
+
 ### Remnawave compatibility
 
 The node implements the Remnawave Node API protocol version 3.4.2:
@@ -131,7 +133,8 @@ The node implements the Remnawave Node API protocol version 3.4.2:
 When paired with Gowave, connection efficiency is increased:
 - The panel sends the `X-Better-One: true` header. The node reports its true release version and the `go` runtime type. The panel shows exact version details and allows one-click updates.
 - Bulk synchronization: Gowave syncs users in batches of up to 1,000 users per request via `add-users` and `remove-users`, preventing queue saturation on node restarts.
-- Decoupled polling: health checks run every 15 seconds (up to 32 concurrent checks), while stats polling runs every 5 seconds, evenly distributed over the interval. This protects the database and network from traffic spikes. If recording usage temporarily fails, the node retries on the next poll without lost bytes.
+- Compressed startup: the panel compresses Xray startup payloads with `zstd` (and automatically falls back to uncompressed payloads for older node builds).
+- Decoupled polling: health checks run every 15 seconds (up to 32 concurrent checks), while stats polling defaults to every 15 seconds (configurable via [`NODE_STATS_POLL_INTERVAL`](../../../reference/environment/#service-behaviour) between `1s` and `30s`), evenly distributed over the interval. This protects the database and network from traffic spikes. If recording usage temporarily fails, the node retries on the next poll without lost bytes.
 
 ## Installed components
 

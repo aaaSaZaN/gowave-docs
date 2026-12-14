@@ -1,0 +1,13 @@
+{
+	"404.text": "Страница не найдена. Проверьте адрес или воспользуйтесь поиском по документации.",
+	"pagefind.clear_search": "Очистить поиск",
+	"pagefind.load_more": "Показать ещё",
+	"pagefind.search_label": "Поиск по документации",
+	"pagefind.filters_label": "Фильтры",
+	"pagefind.zero_results": "По запросу «[SEARCH_TERM]» ничего не найдено",
+	"pagefind.many_results": "Результатов по запросу «[SEARCH_TERM]» — [COUNT]",
+	"pagefind.one_result": "Один результат по запросу «[SEARCH_TERM]»",
+	"pagefind.alt_search": "По запросу «[SEARCH_TERM]» ничего не найдено. Показываем результаты для «[DIFFERENT_TERM]»",
+	"pagefind.search_suggestion": "По запросу «[SEARCH_TERM]» ничего не найдено. Попробуйте похожие запросы",
+	"pagefind.searching": "Ищем «[SEARCH_TERM]»…"
+}

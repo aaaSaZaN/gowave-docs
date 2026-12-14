@@ -16,12 +16,12 @@ const links = [
 		href: `${root}/overview/quick-start/`,
 		active: Boolean(route?.hasSidebar && !isBenchmarks),
 	},
+	{ label: 'API', href: `${base}/api/`, active: api },
 	{
 		label: english ? 'Benchmarks' : 'Бенчмарки',
 		href: `${root}/benchmarks/`,
 		active: isBenchmarks,
 	},
-	{ label: 'API', href: `${base}/api/`, active: api },
 ];
 ---
 
@@ -30,7 +30,11 @@ const links = [
 	aria-label={english ? 'Main navigation' : 'Основная навигация'}
 >
 	{links.map(({ label, href, active }) => (
-		<a href={href} aria-current={active ? 'location' : undefined}>
+		<a
+			href={href}
+			data-astro-reload={label === 'API' ? '' : undefined}
+			aria-current={active ? 'location' : undefined}
+		>
 			{label}
 		</a>
 	))}
@@ -40,30 +44,72 @@ const links = [
 .site-links {
 	display: flex;
 	align-items: center;
-	gap: 0.25rem;
+	gap: clamp(0.75rem, 1.8vw, 2rem);
 }
 
 .stacked {
+	width: 100%;
 	align-items: stretch;
 	flex-direction: column;
+	gap: 0.25rem;
 }
 
 a {
 	display: flex;
-	min-height: 2.75rem;
 	align-items: center;
-	padding: 0.4rem 0.65rem;
-	border-radius: var(--gowave-radius);
+	position: relative;
+	min-height: 2.75rem;
 	color: var(--gw-muted);
-	font-size: 0.9rem;
-	font-weight: 650;
+	font-size: 0.9375rem;
+	font-weight: 500;
 	text-decoration: none;
 	white-space: nowrap;
 }
 
-a:hover,
-a[aria-current="location"] {
+a::after {
+	content: "";
+	position: absolute;
+	inset: auto 0 0.25rem;
+	height: 2px;
+	background: var(--gw-accent);
+	transform: scaleX(0.01);
+	transform-origin: left;
+	opacity: 0;
+}
+
+a:is(:hover, [aria-current]) {
+	color: var(--gw-heading);
+}
+
+a[aria-current]::after {
+	transform: none;
+	opacity: 1;
+}
+
+.stacked a {
+	padding-inline: 0.75rem;
+	border-radius: var(--gowave-radius);
+}
+
+.stacked a[aria-current] {
 	background: var(--gw-accent-soft);
 	color: var(--gw-accent-text);
+}
+
+.stacked a::after {
+	display: none;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+	a::after {
+		transition:
+			transform 180ms var(--gw-ease),
+			opacity 150ms ease;
+	}
+
+	a:hover::after {
+		transform: none;
+		opacity: 1;
+	}
 }
 </style>

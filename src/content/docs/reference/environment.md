@@ -27,7 +27,10 @@ sidebar:
 | :--- | :--- | :--- |
 | `DB_DRIVER` | `sqlite` | `sqlite` или `postgres`. Если не задан, а `DATABASE_URL` начинается с `postgres://` или `postgresql://`, выбирается PostgreSQL |
 | `DATABASE_URL` | `gowave.db` | Путь к файлу SQLite или DSN PostgreSQL |
-| `DB_MAX_CONNECTIONS` | `20` | Размер пула соединений PostgreSQL, 1-500. Каждое соединение - отдельный процесс PostgreSQL на несколько МБ; 20 хватает даже под нагрузкой бенчмарка |
+| `DATABASE_DIRECT_URL` | `DATABASE_URL` | Прямой DSN PostgreSQL для выбора лидера (`pg_try_advisory_lock`) и уведомлений кэша (`LISTEN gowave_cache`), если `DATABASE_URL` идёт через PgBouncer в режиме `transaction` pooling |
+| `DB_MAX_CONNECTIONS` | `20` | Размер пула соединений PostgreSQL, 1-500. Каждое соединение - отдельный процесс на несколько МБ; 20 хватает даже под нагрузкой бенчмарка. Плюс каждая реплика держит 2 постоянные сессии (лидерство и `LISTEN`), им нужно прямое соединение или `session` pooling. Настраивайте пул вместе с `JOB_WORKERS` |
+
+Если `DATABASE_URL` идёт через PgBouncer старше 1.21 в режиме `transaction` pooling, добавьте к `DATABASE_URL` параметр `default_query_exec_mode=simple_protocol`.
 
 ## Журнал
 
@@ -35,7 +38,7 @@ sidebar:
 | :--- | :--- | :--- |
 | `LOG_LEVEL` | `info` | `debug`, `info`, `warn` или `error` |
 | `LOG_FORMAT` | `text` | `text` для `journalctl` и `docker compose logs`, `json` для сборщиков логов |
-| `IS_HTTP_LOGGING_ENABLED` | `false` | Писать в журнал каждый HTTP-запрос, включая запросы подписок. На загруженной панели это много строк |
+| `IS_HTTP_LOGGING_ENABLED` | `false` | Писать в журнал каждый HTTP-запрос, включая запросы подписок (шаблон маршрута без сырого пути, параметров запроса и `User-Agent`, чтобы не светить токены). На загруженной панели это много строк |
 
 Что пишется в журнал и как его читать - на странице [Журнал](../logs/).
 
@@ -53,10 +56,16 @@ sidebar:
 
 | Переменная | По умолчанию | Описание |
 | :--- | :--- | :--- |
-| `SERVICE_CLEAN_USAGE_HISTORY` | `false` | Раз в неделю (понедельник, 00:30 UTC) полностью очищать историю трафика пользователей по нодам |
+| `SERVICE_CLEAN_USAGE_HISTORY` | `false` | Раз в неделю (понедельник, 00:30 UTC) удалять историю трафика пользователей старше `SERVICE_USAGE_HISTORY_RETENTION_DAYS` дней |
+| `SERVICE_USAGE_HISTORY_RETENTION_DAYS` | `14` | Сколько дней хранить историю трафика по нодам, если включён `SERVICE_CLEAN_USAGE_HISTORY`, 1-36500 |
 | `SERVICE_DISABLE_USER_USAGE_RECORDS` | `false` | Не записывать статистику трафика по пользователям |
 | `SERVICE_DISABLE_SRH_RECORDS` | `false` | Не записывать историю запросов подписки |
 | `USER_USAGE_IGNORE_BELOW_BYTES` | `0` | Не учитывать трафик пользователя за опрос, если он меньше этого числа байт |
+| `NODE_STATS_POLL_INTERVAL` | `15s` | Как часто панель забирает статистику трафика с нод, `1s`-`30s` |
+| `JOB_WORKERS` | `12` | Сколько воркеров разбирают фоновые задачи (синхронизация нод, массовые правки, проверка соединений), 1-256 |
+| `USAGE_WRITERS` | `4` | Сколько потоков одновременно пишут статистику трафика в базу, 1-128 |
+| `SUB_USER_CACHE_SIZE` | `10000` | Максимум пользователей в кеше подписок в RAM; `0` отключает кеш. На крупных установках можно поднять под активную аудиторию (например `200000`) |
+| `SUB_USER_CACHE_TTL` | `5s` | Максимальное время жизни записи в кеше подписок, даже если уведомление об изменении из базы не дошло |
 | `EXPORT_TO_STREAM_ENABLED` | `false` | Только флаг для совместимости: API отдаёт его значение, но экспорта в Redis Streams в Gowave нет |
 
 ## Уведомления
@@ -122,11 +131,11 @@ sidebar:
 
 ## Чего в Gowave нет
 
-Эти переменные из `.env` Remnawave Gowave молча пропускает, потому что ей не нужны Redis и несколько процессов:
+Эти переменные из `.env` Remnawave Gowave молча пропускает, потому что ей не нужны Redis и процессы Node.js (`API_INSTANCES`):
 
 - `REDIS_SOCKET`, `REDIS_HOST`, `REDIS_PORT`, `REDIS_DB`, `REDIS_PASSWORD`;
 - `API_INSTANCES`;
 - `EXPORT_TO_STREAM_MAXLEN`;
 - `SHORT_UUID_METHOD` и `SHORT_UUID_CUSTOM_PATTERN`: короткий UUID всегда случайная строка длиной `SHORT_UUID_LENGTH`.
 
-Перенесённый `.env` с ними работает, просто эти строки ни на что не влияют.
+Перенесённый `.env` с ними работает, просто эти строки ни на что не влияют. Чтобы масштабировать саму панель, подключите [несколько реплик к общему PostgreSQL](../../install/docker/#несколько-реплик-postgresql).

@@ -1,122 +1,512 @@
 ---
+import { Icon } from '@astrojs/starlight/components';
+import { wavePath } from '../lib/wave';
+import FeatureArt from './FeatureArt.astro';
+import InstallCommand from './InstallCommand.astro';
+
 interface Props {
 	lang: 'ru' | 'en';
 }
 
-const { lang } = Astro.props;
-const en = lang === 'en';
-const root = import.meta.env.BASE_URL.replace(/\/$/, '') + (en ? '/en' : '');
+const en = Astro.props.lang === 'en';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const root = base + (en ? '/en' : '');
+const featuresId = en ? 'why-gowave' : 'почему-gowave';
+const features = [
+	{
+		title: en ? 'Remnawave API' : 'API Remnawave',
+		description: en
+			? 'Use the same web interface, clients and integrations with the Go backend.'
+			: 'Бэкенд на Go сохраняет веб-интерфейс Remnawave и поддерживает его API.',
+		link: `${base}/api/`,
+		diagram: 'api',
+	},
+	{
+		title: 'SQLite',
+		description: en
+			? 'Run the panel as a systemd service. SQLite stores your data in a single file.'
+			: 'Панель работает как служба systemd. SQLite хранит данные в одном файле.',
+		link: `${root}/install/systemd/`,
+		diagram: 'file',
+	},
+	{
+		title: 'PostgreSQL',
+		description: en
+			? 'Deploy with Docker Compose or move an existing SQLite installation in one command.'
+			: 'Разверните панель через Docker Compose или перенесите данные из SQLite одной командой.',
+		link: `${root}/install/docker/`,
+		diagram: 'server',
+	},
+] as const;
+const migrations = [
+	{
+		label: 'Remnawave',
+		description: en ? 'Move to SQLite or PostgreSQL' : 'Перенос в SQLite или PostgreSQL',
+		path: 'remnawave',
+	},
+	{
+		label: 'PasarGuard',
+		description: en ? 'Import users, profiles and nodes' : 'Импорт пользователей, профилей и нод',
+		path: 'pasarguard',
+	},
+	{
+		label: '3x-ui',
+		description: en ? 'Import clients manually from SQLite' : 'Ручной импорт клиентов из SQLite',
+		path: '3x-ui',
+	},
+];
 const topics = [
 	{
 		label: en ? 'Panel' : 'Панель',
 		description: en
-			? 'Create an Xray profile and add a user.'
-			: 'Создайте профиль Xray и добавьте пользователя.',
+			? 'Set up an administrator and an Xray profile.'
+			: 'Создайте администратора и профиль Xray.',
 		path: 'overview/quick-start',
 	},
 	{
 		label: en ? 'Node' : 'Нода',
 		description: en
-			? 'The node applies the profile and handles client traffic.'
-			: 'Нода применяет профиль и пропускает трафик клиентов.',
+			? 'Connect the Go node or remnawave/node.'
+			: 'Подключите Go-ноду или remnawave/node.',
 		path: 'install/node/install',
 	},
 	{
 		label: en ? 'Subscription' : 'Подписка',
 		description: en
-			? 'The user imports the subscription link into their client.'
-			: 'Пользователь добавляет ссылку подписки в свой клиент.',
-		path: 'install/subscription-page',
+			? 'Add the subscription link to your client.'
+			: 'Добавьте ссылку на подписку в клиент.',
+		path: 'install/subscription-page/same-server',
 	},
 ];
+const experiment = en ? 'experimental-setup' : 'экспериментальная-установка';
 ---
 
-<section class="home-workflow not-content" aria-labelledby="home-workflow-title">
-	<h2 id="home-workflow-title">
-		{en ? 'From panel to first connection' : 'От панели до первого подключения'}
-	</h2>
-	<ol class="home-topics">
-		{topics.map(({ label, description, path }) => (
-			<li>
-				<a href={`${root}/${path}/`}>
-					<span class="topic-title">
-						{label}
-						<span aria-hidden="true">↗</span>
-					</span>
-					<span class="topic-description">{description}</span>
+<div class="home-topics not-content">
+	<section aria-labelledby={featuresId}>
+		<div class="home-heading">
+			<h2 id={featuresId}>{en ? 'How Gowave works' : 'Как устроен Gowave'}</h2>
+			<a href={`${root}/overview/comparison/`} class="home-link">
+				{en ? 'Compare features' : 'Сравнить возможности'}
+				<Icon name="right-arrow" />
+			</a>
+		</div>
+		<div class="features">
+			{features.map(({ title, description, link, diagram }) => (
+				<a
+					href={link}
+					data-feature={diagram}
+					data-astro-reload={diagram === 'api' ? '' : undefined}
+				>
+					<FeatureArt diagram={diagram} />
+					<h3>
+						{title}
+						<Icon name="right-arrow" />
+					</h3>
+					<p>{description}</p>
 				</a>
-			</li>
+			))}
+		</div>
+	</section>
+	<section class="split" aria-labelledby="install">
+		<div>
+			<h2 id="install">{en ? 'Server installation' : 'Установка на сервер'}</h2>
+			<p>
+				{en
+					? 'Point your domain at a Linux server, then run the command over SSH. The installer will ask which database to use and set up HTTPS with Caddy or Nginx.'
+					: 'Направьте домен на Linux-сервер и выполните команду по SSH. Установщик предложит выбрать базу и настроит HTTPS через Caddy или Nginx.'}
+			</p>
+			<a href={`${root}/install/installer/`} class="home-link">
+				{en ? 'Read the installation guide' : 'Инструкция по установке'}
+				<Icon name="right-arrow" />
+			</a>
+		</div>
+		<div class="install">
+			<InstallCommand english={en} />
+			<a href={`${root}/install/installer/#${experiment}`}>
+				{en
+					? 'Experimental setup with a node and subscription page'
+					: 'Экспериментальная установка с нодой и страницей подписки'}
+			</a>
+			<a href="https://github.com/aaaSaZaN/gowave-ansible">
+				{en ? 'Ansible playbooks' : 'Плейбуки Ansible'} <Icon name="external" />
+			</a>
+		</div>
+	</section>
+	<div class="link-groups">
+		{[
+			{
+				title: en ? 'Migrating to Gowave' : 'Переход на Gowave',
+				id: 'migration',
+				items: migrations,
+			},
+			{
+				title: en ? 'Your first connection' : 'Первое подключение',
+				id: 'home-workflow-title',
+				items: topics,
+			},
+		].map(({ title, id, items }) => (
+			<section class="links" aria-labelledby={id}>
+				<h2 id={id}>{title}</h2>
+				<ul>
+					{items.map(({ label, description, path }) => (
+						<li>
+							<a href={`${root}/${id === 'migration' ? 'migration/' : ''}${path}/`}>
+								<span>{label}</span>
+								<span>{description}</span>
+								<Icon name="right-arrow" />
+							</a>
+						</li>
+					))}
+				</ul>
+			</section>
 		))}
-	</ol>
-</section>
+	</div>
+	<section class="closing" aria-labelledby="try">
+		<div class="closing-copy">
+			<h2 id="try">{en ? 'Try Gowave is coming soon' : 'Try Gowave скоро появится'}</h2>
+			<p>
+				{en
+					? 'The Try Gowave demo is on the way. Until then, you can install Gowave on your own server in a couple of minutes.'
+					: 'Демо-панель Try Gowave ещё готовится. Пока Gowave можно поставить на свой сервер за пару минут.'}
+			</p>
+		</div>
+		<div class="closing-action">
+			<svg
+				aria-hidden="true"
+				viewBox="0 0 760 640"
+				preserveAspectRatio="none"
+				fill="none"
+				stroke-width="2.5"
+			>
+				{Array.from({ length: 20 }, (_, i) => (
+					<path
+						d={wavePath(i / 16 - 0.2, 0.08)}
+						stroke={i < 3 ? 'var(--gw-coral)' : 'var(--gw-accent)'}
+					/>
+				))}
+			</svg>
+			<div class="coming-soon" data-try-soon>
+				<span class="coming-soon-dot" aria-hidden="true"></span>
+				<span>{en ? 'Try Gowave · Coming soon' : 'Try Gowave · Скоро'}</span>
+			</div>
+		</div>
+	</section>
+</div>
+
+<script>
+import '../scripts/home-motion';
+</script>
 
 <style>
-.home-workflow {
-	margin-block: clamp(2rem, 5vw, 4.5rem);
-}
-
-.home-workflow h2 {
-	max-width: 24ch;
-	margin: 0 0 1.25rem;
-	color: var(--sl-color-white);
-	font-size: clamp(1.75rem, 3.5vw, 2.45rem);
-	letter-spacing: -0.035em;
-	line-height: 1.15;
-	text-wrap: balance;
-}
-
 .home-topics {
-	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-	gap: 0.75rem;
 	margin: 0;
+}
+
+section {
+	border-top: 1px solid var(--gw-border);
+	padding-block: var(--home-space);
+}
+
+h2,
+h3,
+p,
+ul {
+	margin: 0;
+}
+
+h2 {
+	overflow-wrap: anywhere;
+}
+
+p {
+	font-size: 1.0625rem;
+	line-height: 1.6;
+	color: var(--gw-muted);
+	text-wrap: pretty;
+}
+
+.home-heading,
+.closing,
+.closing-action {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 1.5rem;
+}
+
+.features {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 1.25rem;
+	margin-top: clamp(2rem, 4vw, 3.5rem);
+}
+
+.features a {
+	padding: clamp(1.25rem, 2.5vw, 2rem);
+	border: 1px solid var(--gw-border);
+	border-radius: var(--gowave-radius);
+	background: color-mix(in srgb, var(--gw-surface) 88%, transparent);
+	backdrop-filter: blur(6px);
+	color: var(--gw-heading);
+	text-decoration: none;
+}
+
+.features h3 {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem;
+	margin-block: 2.5rem 0.625rem;
+	font-size: clamp(1.25rem, 2vw, 1.75rem);
+	font-weight: 580;
+	letter-spacing: -0.035em;
+}
+
+.features p {
+	font-size: 1rem;
+}
+
+.closing-copy p {
+	max-width: 44ch;
+}
+
+.split {
+	position: relative;
+	isolation: isolate;
+	display: grid;
+	grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+	align-items: center;
+	gap: var(--home-gap);
+}
+
+.split::before {
+	content: "";
+	position: absolute;
+	z-index: -1;
+	pointer-events: none;
+	right: 2%;
+	top: 14%;
+	width: min(36rem, 62%);
+	height: 72%;
+	background: radial-gradient(
+		circle at 50% 50%,
+		color-mix(in srgb, var(--gw-blue) 12%, transparent),
+		color-mix(in srgb, var(--gw-accent) 6%, transparent) 46%,
+		transparent 72%
+	);
+	filter: blur(28px);
+}
+
+:global([data-theme="light"]) .split::before {
+	opacity: 0.55;
+}
+
+.split h2 + p {
+	margin-block: 1.5rem 1rem;
+}
+
+.install {
+	display: grid;
+	gap: 0.25rem;
+}
+
+.install a {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	min-height: 2.75rem;
+	width: fit-content;
+	color: var(--gw-muted);
+	text-decoration-color: var(--gw-border-strong);
+	text-underline-offset: 0.2em;
+	line-height: 1.5;
+}
+
+.link-groups {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--home-gap);
+}
+
+.link-groups h2 {
+	margin-bottom: 2rem;
+}
+
+ul {
 	padding: 0;
 	list-style: none;
 }
 
-.home-topics a {
+li + li {
+	border-top: 1px solid var(--gw-border);
+}
+
+.links li a {
 	display: grid;
-	min-height: 100%;
-	gap: 0.35rem;
-	padding: 1.1rem 1.15rem;
-	border: 1px solid var(--home-outline);
-	background: color-mix(in srgb, var(--sl-color-bg-nav) 82%, transparent);
-	border-radius: var(--gowave-radius);
-	color: var(--sl-color-white);
+	grid-template-columns: 1fr auto;
+	align-items: center;
+	gap: 0.25rem 1rem;
+	padding-block: 1.375rem;
+	color: var(--gw-text);
 	text-decoration: none;
 }
 
-.topic-title {
-	display: flex;
-	align-items: baseline;
-	justify-content: space-between;
-	gap: 0.5rem;
-	font-weight: 680;
+li:first-child a {
+	padding-top: 0;
 }
 
-.topic-title span {
-	color: var(--sl-color-text-accent);
+li:last-child a {
+	padding-bottom: 0;
 }
 
-.topic-description {
-	color: var(--sl-color-gray-2);
-	font-size: var(--sl-text-sm);
+.install a:first-of-type {
+	margin-block-start: 0.65rem;
 }
 
-.home-topics a:hover {
-	border-color: var(--sl-color-accent);
-	background: var(--sl-color-accent-low);
+li span + span {
+	color: var(--gw-muted);
+	line-height: 1.5;
+}
+
+li span:first-child {
+	font-size: clamp(1.25rem, 2vw, 1.625rem);
+	font-weight: 550;
+	letter-spacing: -0.035em;
+	line-height: 1.25;
+}
+
+li :global(svg),
+h3 :global(svg) {
+	grid-area: 1 / 2 / 3;
+	flex: none;
+	font-size: 1.35rem;
+	color: var(--gw-accent-text);
+}
+
+.closing-copy {
+	display: grid;
+	gap: 0.85rem;
+}
+
+.closing h2 {
+	max-width: 17ch;
+}
+
+.coming-soon {
+	display: inline-flex;
+	flex: none;
+	min-height: 3.125rem;
+	align-items: center;
+	gap: 0.65rem;
+	padding: 0.65rem 1.25rem;
+	border: 1px solid color-mix(in srgb, var(--gw-blue) 42%, var(--gw-border));
+	border-radius: var(--gowave-radius);
+	background: color-mix(in srgb, var(--gw-surface) 88%, var(--gw-blue) 12%);
+	color: var(--gw-heading);
+	font: 560 0.975rem / 1.3 var(--gw-font);
+	letter-spacing: -0.02em;
+	white-space: nowrap;
+}
+
+.coming-soon-dot {
+	width: 0.5rem;
+	height: 0.5rem;
+	flex: none;
+	border-radius: 50%;
+	background: var(--gw-blue);
+	box-shadow: 0 0 0 4px color-mix(in srgb, var(--gw-blue) 22%, transparent);
+}
+
+.closing-action svg {
+	flex: 1;
+	min-width: 0;
+	height: clamp(8rem, 13vw, 12rem);
+	opacity: 0.8;
+	mask-image: linear-gradient(90deg, transparent, #000 28% 72%, transparent);
+}
+
+.install a:hover,
+.links a:hover {
+	color: var(--gw-accent-text);
+}
+
+.features a:hover {
+	border-color: var(--gw-accent);
+	box-shadow: 0 12px 32px -18px color-mix(in srgb, var(--gw-accent) 45%, transparent);
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-	.home-topics a {
+	.features a,
+	li :global(svg) {
 		transition:
-			translate 140ms ease,
-			border-color 140ms ease;
+			transform 160ms var(--gw-ease),
+			border-color 150ms ease,
+			box-shadow 180ms ease;
+	}
+	.features a:hover {
+		transform: translateY(-2px);
+	}
+	li a:hover :global(svg) {
+		transform: translateX(3px);
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.coming-soon-dot {
+		animation: soon-pulse 2.4s ease-in-out infinite;
 	}
 
-	.home-topics a:hover {
-		translate: 0 -2px;
+	@keyframes soon-pulse {
+		0%,
+		100% {
+			box-shadow: 0 0 0 4px color-mix(in srgb, var(--gw-blue) 22%, transparent);
+		}
+		50% {
+			box-shadow: 0 0 0 7px color-mix(in srgb, var(--gw-blue) 10%, transparent);
+		}
+	}
+}
+
+@media (width < 62rem) {
+	.split {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.split::before {
+		inset: auto 0 0;
+		width: 100%;
+		height: 55%;
+	}
+
+	.features {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.features h3 {
+		margin-top: 1.5rem;
+	}
+
+	.closing-action svg {
+		display: none;
+	}
+}
+
+@media (width < 54rem) {
+	.link-groups {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0;
+	}
+}
+
+@media (min-width: 62rem) {
+	.closing {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: var(--home-gap);
+	}
+	.closing-action {
+		flex-wrap: nowrap;
 	}
 }
 </style>

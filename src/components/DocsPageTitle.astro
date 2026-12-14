@@ -1,6 +1,4 @@
 ---
-import WaveRibbons from './WaveRibbons.astro';
-
 const { entry, lang, siteTitleHref, sidebar, headings, hasSidebar } = Astro.locals.starlightRoute;
 const english = lang === 'en';
 
@@ -20,7 +18,6 @@ const migration = /^(en\/)?migration\/remnawave$/.test(entry.id);
 const destinations = migration ? headings.filter(({ depth }) => depth === 2) : [];
 ---
 
-{hasSidebar && <WaveRibbons placement="article" />}
 <div class="docs-heading">
 	{hasSidebar && (
 		<nav aria-label={english ? 'Article location' : 'Путь к статье'}>
@@ -63,7 +60,7 @@ const destinations = migration ? headings.filter(({ depth }) => depth === 2) : [
 
 .docs-heading nav li + li::before {
 	margin-inline-end: 0.6rem;
-	color: var(--gw-accent);
+	color: var(--gw-quiet);
 	content: "›";
 }
 
@@ -72,17 +69,12 @@ const destinations = migration ? headings.filter(({ depth }) => depth === 2) : [
 	text-decoration: none;
 }
 
-.docs-heading :where(nav) a:hover {
-	text-decoration: underline;
-	text-underline-offset: 0.2em;
-}
-
 .docs-heading h1 {
 	margin: 0;
 	color: var(--gw-heading);
-	font-size: clamp(2.15rem, 4vw, 3.35rem);
-	font-weight: 720;
-	letter-spacing: -0.045em;
+	font-size: clamp(2.125rem, 3.75vw, 3.25rem);
+	font-weight: 620;
+	letter-spacing: -0.05em;
 	line-height: 1.1;
 	overflow-wrap: anywhere;
 	text-wrap: balance;
@@ -112,6 +104,11 @@ const destinations = migration ? headings.filter(({ depth }) => depth === 2) : [
 	border: 1px solid var(--gw-border);
 	border-radius: var(--gowave-radius);
 	background: var(--gw-surface);
+}
+
+.docs-heading :where(nav) a:hover {
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
 }
 
 .docs-destinations a:hover {

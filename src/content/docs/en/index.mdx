@@ -3,53 +3,17 @@ title: Gowave
 description: "A Go backend for the Remnawave panel. The familiar web interface and a compatible API. Deploy with SQLite or PostgreSQL."
 template: splash
 hero:
-  title: A modern proxy management panel built in Go
-  tagline: The familiar web interface and a compatible API. Deploy with SQLite or PostgreSQL.
+  title: A proxy panel built in Go.
+  tagline: Keep the Remnawave interface and API. Run Gowave with SQLite or PostgreSQL.
   actions:
-    - text: Install on a server
+    - text: Quick start
       link: /en/overview/quick-start/
       icon: right-arrow
-    - text: Migrate from Remnawave
-      link: /en/migration/remnawave/
-      variant: secondary
-    - text: GitHub
-      link: https://github.com/aaaSaZaN/gowave
-      icon: github
-      variant: minimal
-      attrs:
-        target: _blank
-        rel: noopener
-    - text: Telegram
-      link: https://t.me/+XDyuXROASUg5MTAy
-      icon: telegram
-      variant: minimal
-      attrs:
-        target: _blank
-        rel: noopener
+      variant: primary
 ---
 
-import { Card, CardGrid } from '@astrojs/starlight/components';
 import HomeTopics from '../../../components/HomeTopics.astro';
 import BenchBars from '../../../components/BenchBars.astro';
 
 <BenchBars lang="en" />
 <HomeTopics lang="en" />
-
-## Why Gowave
-
-<CardGrid>
-	<Card title="Compatible" icon="approve-check">
-		API per `@remnawave/backend-contract`, the Remnawave web interface, `remnawave/node` and the Go node, the subscription page.
-	</Card>
-	<Card title="SQLite or PostgreSQL" icon="seti:db">
-		A single SQLite file without Docker, or PostgreSQL in Docker. One command moves you from one to the other.
-	</Card>
-	<Card title="One-command install" icon="laptop">
-		The installer sets up HTTPS with Caddy or Nginx and moves your data from Remnawave or PasarGuard.
-	</Card>
-</CardGrid>
-
-[Experimental setup with a node and subscription page](./install/installer/#experimental-setup)
-
-<small>Ansible playbooks repository: [aaaSaZaN/gowave-ansible](https://github.com/aaaSaZaN/gowave-ansible)</small>
-

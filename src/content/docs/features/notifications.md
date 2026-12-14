@@ -64,7 +64,7 @@ def is_valid(body: bytes, signature: str, secret: str) -> bool:
 
 По умолчанию каждое событие уходит во все включённые каналы. Чтобы выключить лишнее или отправить событие на дополнительный адрес, создайте `notifications-config.yml`:
 
-```yaml
+```yaml title="notifications-config.yml" ins="https://alerts.example.com/hook"
 events:
   user.modified:
     telegram: false

@@ -135,7 +135,7 @@ With the subscription setting "Serve JSON at the base subscription path" (`serve
 
 ## Encryption
 
-```json
+```json ins="age1...recipient_public_key"
 "encryption": { "method": "age1", "key": "age1...recipient_public_key" }
 ```
 
@@ -207,7 +207,7 @@ If there is no rule for Happ yet, create the whole rule:
 }
 ```
 
-If the header needs to override default subscription headers (such as `content-disposition`), add `"applyHeadersToEnd": true` alongside. Header values support [template variables](../template-variables/).
+If the header needs to override default subscription headers (such as `content-disposition`), add `"applyHeadersToEnd": true` alongside. Header values support [template variables](../template-variables/). For security, subscription responses restrict `Content-Type` to `application/json`, `text/yaml`, or `text/plain`; rules cannot override it to active content types such as `text/html` or `image/svg+xml`.
 
 :::note[Header format]
 In Remnawave `headers` is an array, `[{ "key": "providerid", "value": "12345" }]`. Gowave stores and returns an object, but still accepts the old array, so existing API clients and imported rules keep working. Saved arrays are converted to objects once when the panel is updated, and again whenever a rule is saved. If a name repeats (case does not matter), the last value wins. The other rule fields work as in Remnawave.

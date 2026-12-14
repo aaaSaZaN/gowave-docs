@@ -27,7 +27,10 @@ Settings are read from `.env` in the working directory (and `../.env`) or from t
 | :--- | :--- | :--- |
 | `DB_DRIVER` | `sqlite` | `sqlite` or `postgres`. When unset and `DATABASE_URL` starts with `postgres://` or `postgresql://`, PostgreSQL is used |
 | `DATABASE_URL` | `gowave.db` | SQLite file path or PostgreSQL DSN |
-| `DB_MAX_CONNECTIONS` | `20` | PostgreSQL pool size, 1 to 500. Each connection is a separate PostgreSQL process of a few MB; 20 is enough even under benchmark load |
+| `DATABASE_DIRECT_URL` | `DATABASE_URL` | Direct PostgreSQL DSN for session-scoped leader election (`pg_try_advisory_lock`) and cache notifications (`LISTEN gowave_cache`) when `DATABASE_URL` goes through PgBouncer in `transaction` pooling mode |
+| `DB_MAX_CONNECTIONS` | `20` | PostgreSQL pool size, 1 to 500. Each connection is a separate PostgreSQL process of a few MB; 20 is enough even under benchmark load. On PostgreSQL each replica also opens 2 session-scoped connections (leader election and cache `LISTEN`), which need a direct connection or `session` pooling; tune pool size alongside `JOB_WORKERS` |
+
+If `DATABASE_URL` routes through PgBouncer older than 1.21 in `transaction` pooling mode, append `default_query_exec_mode=simple_protocol` to `DATABASE_URL`.
 
 ## Log
 
@@ -35,7 +38,7 @@ Settings are read from `.env` in the working directory (and `../.env`) or from t
 | :--- | :--- | :--- |
 | `LOG_LEVEL` | `info` | `debug`, `info`, `warn` or `error` |
 | `LOG_FORMAT` | `text` | `text` for `journalctl` and `docker compose logs`, `json` for log collectors |
-| `IS_HTTP_LOGGING_ENABLED` | `false` | Log every HTTP request, subscription fetches included. On a busy panel that is a lot of lines |
+| `IS_HTTP_LOGGING_ENABLED` | `false` | Log every HTTP request, subscription fetches included (records route patterns without raw paths, query strings or `User-Agent` so tokens never leak). On a busy panel that is a lot of lines |
 
 What goes into the log and how to read it: see [Logs](../logs/).
 
@@ -53,10 +56,16 @@ The metrics port also serves `/health`, which checks the database connection and
 
 | Variable | Default | Description |
 | :--- | :--- | :--- |
-| `SERVICE_CLEAN_USAGE_HISTORY` | `false` | Once a week (Monday, 00:30 UTC) wipe the per-node user traffic history |
+| `SERVICE_CLEAN_USAGE_HISTORY` | `false` | Once a week (Monday, 00:30 UTC) delete user traffic history older than `SERVICE_USAGE_HISTORY_RETENTION_DAYS` days |
+| `SERVICE_USAGE_HISTORY_RETENTION_DAYS` | `14` | Retention period in days for per-node user traffic history when `SERVICE_CLEAN_USAGE_HISTORY` is on, 1 to 36500 |
 | `SERVICE_DISABLE_USER_USAGE_RECORDS` | `false` | Do not record per-user traffic statistics |
 | `SERVICE_DISABLE_SRH_RECORDS` | `false` | Do not record subscription request history |
 | `USER_USAGE_IGNORE_BELOW_BYTES` | `0` | Skip a user's traffic for a polling round if it is below this many bytes |
+| `NODE_STATS_POLL_INTERVAL` | `15s` | Interval between node traffic polls, `1s` to `30s` |
+| `JOB_WORKERS` | `12` | Number of leased background job workers (node sync, bulk operations, inspection), 1 to 256 |
+| `USAGE_WRITERS` | `4` | Maximum concurrent writers for user traffic statistics, 1 to 128 |
+| `SUB_USER_CACHE_SIZE` | `10000` | Maximum active users cached in RAM for subscriptions; `0` disables caching. Raise it for the active working set on large installs (for example `200000`) |
+| `SUB_USER_CACHE_TTL` | `5s` | Maximum cache age for cached subscription users, even when a database change notification is unavailable |
 | `EXPORT_TO_STREAM_ENABLED` | `false` | A compatibility flag only: the API reports its value, but Gowave has no Redis Streams export |
 
 ## Notifications
@@ -122,11 +131,11 @@ The installer also writes `GOWAVE_PROXY` (`caddy`, `nginx` or `external`) to `.e
 
 ## What Gowave ignores
 
-Gowave silently skips these variables from a Remnawave `.env`, because it needs neither Redis nor several processes:
+Gowave silently skips these variables from a Remnawave `.env`, because it needs neither Redis nor Node.js worker instances (`API_INSTANCES`):
 
 - `REDIS_SOCKET`, `REDIS_HOST`, `REDIS_PORT`, `REDIS_DB`, `REDIS_PASSWORD`;
 - `API_INSTANCES`;
 - `EXPORT_TO_STREAM_MAXLEN`;
 - `SHORT_UUID_METHOD` and `SHORT_UUID_CUSTOM_PATTERN`: the short UUID is always a random string of `SHORT_UUID_LENGTH` characters.
 
-A migrated `.env` with them still works; those lines just have no effect.
+A migrated `.env` with them still works; those lines just have no effect. To scale Gowave horizontally, connect [multiple replicas to a shared PostgreSQL database](../../install/docker/#multiple-replicas-postgresql).

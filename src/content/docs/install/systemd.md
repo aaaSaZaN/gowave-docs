@@ -21,7 +21,7 @@ chmod +x gowave-server && tar -xzf gowave-frontend.tar.gz -C frontend/dist
 
 ## Настройки
 
-```bash
+```bash ins="panel.yourdomain.com"
 cat > .env <<ENV
 APP_HOST=127.0.0.1
 APP_PORT=3000

@@ -44,7 +44,9 @@ After that the log records what happens at runtime: nodes that drop and come bac
 | :--- | :--- |
 | `LOG_LEVEL` | `debug`, `info` (default), `warn`, `error` |
 | `LOG_FORMAT` | `text` (default) or `json` for Loki, Vector and other collectors. In JSON the component is the `component` field |
-| `IS_HTTP_LOGGING_ENABLED` | `true` logs every HTTP request, subscription fetches included |
+| `IS_HTTP_LOGGING_ENABLED` | `true` logs every HTTP request by route pattern, subscription fetches included |
+
+HTTP access logs record the matched route pattern (such as `/api/sub/{id}` or `(unmatched)`) instead of raw paths or query parameters and omit `User-Agent` so tokens and subscription short UUIDs never reach the log. Client IPs from `X-Forwarded-For` are normalized.
 
 An unknown `LOG_LEVEL` or `LOG_FORMAT` does not stop the panel: it logs a warning and runs with `info` and `text`.
 
