@@ -604,25 +604,3 @@ site-search #starlight__search {
 		}
 	}
 }
-
-[data-command-gl-host] {
-	position: relative;
-}
-
-.command-gl-canvas {
-	position: absolute;
-	border-radius: inherit;
-	pointer-events: none;
-}
-
-@media screen and (prefers-reduced-motion: no-preference) {
-	[data-command-pending] {
-		opacity: 0;
-	}
-}
-
-@media print, (prefers-reduced-motion: reduce) {
-	.command-gl-canvas {
-		display: none;
-	}
-}

@@ -1,11 +1,12 @@
 ---
 import { ClientRouter } from 'astro:transitions';
 import Head from '@astrojs/starlight/components/Head.astro';
+import localeScript from '../scripts/locale.js?raw';
 ---
 
 <Head />
+<script is:inline set:html={localeScript}></script>
 <ClientRouter fallback="swap" />
 <script>
-import '../scripts/command-motion';
 import '../scripts/navigation';
 </script>

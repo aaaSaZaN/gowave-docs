@@ -1,5 +1,17 @@
 import { swapFunctions } from 'astro:transitions/client';
 
+document.addEventListener('change', (event) => {
+	const select = event.target;
+	if (!(select instanceof HTMLSelectElement) || !select.matches('starlight-lang-select select'))
+		return;
+
+	try {
+		localStorage.setItem('gowave-locale', select.value.startsWith('/en/') ? 'en' : 'ru');
+	} catch {
+		// Starlight can still navigate without saving the preference.
+	}
+});
+
 // Only the article, its outline and page metadata change between documentation routes.
 // Retaining the surrounding DOM also retains the search index, sidebar scroll and resize state.
 document.addEventListener('astro:before-swap', (event) => {

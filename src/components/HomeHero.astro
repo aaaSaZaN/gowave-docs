@@ -221,7 +221,7 @@ h1 {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-	.hero-copy > :global(*) {
+	.hero-copy > :global(:where(:not(.install-terminal))) {
 		animation: arrive 550ms var(--gw-ease) backwards;
 	}
 
@@ -235,10 +235,6 @@ h1 {
 
 	.hero-actions {
 		animation-delay: 190ms;
-	}
-
-	.hero-copy > :global(.install-terminal) {
-		animation-delay: 230ms;
 	}
 
 	.hero-brands {

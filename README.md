@@ -2,6 +2,8 @@
 
 Documentation and landing page for [Gowave](https://github.com/aaaSaZaN/gowave), built with [Astro Starlight](https://starlight.astro.build). Russian is the default locale, English lives under `src/content/docs/en/`.
 
+On entry at `/`, the site uses the first supported browser language (Russian or English) and falls back to Russian. A manual language choice takes precedence on future visits. Direct links to articles and `/en/` keep their language.
+
 Use the Bun version in `package.json` and Node.js 22.23.4 or newer. Bun manages dependencies, scripts and tests; Astro runs on Node.js for compatibility with Pagefind's search index builder.
 
 ```bash
