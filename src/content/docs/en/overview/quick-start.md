@@ -9,6 +9,8 @@ sidebar:
 
 A Linux server, a domain with an A record pointing to it, and root access. See [requirements](../../install/requirements/) for details.
 
+For a test server, the [experimental setup](../../install/installer/#experimental-setup) installs the panel, node and subscription page together. It requires three domain names. Use the steps below for a standard installation.
+
 ## Step 1. Panel
 
 ```bash

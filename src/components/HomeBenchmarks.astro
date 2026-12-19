@@ -1,0 +1,305 @@
+---
+import { Icon } from '@astrojs/starlight/components';
+import data from '../data/benchmarks.json';
+
+interface Props {
+	lang: 'ru' | 'en';
+	root: string;
+}
+
+const { lang, root } = Astro.props;
+const en = lang === 'en';
+const heading = en ? 'why-gowave' : 'почему-gowave';
+const number = new Intl.NumberFormat(lang);
+const percent = new Intl.NumberFormat(lang, { style: 'percent', signDisplay: 'exceptZero' });
+const order = ['MiB', 'ms', 'requests/s'];
+const groups = [...data.groups].sort((a, b) => order.indexOf(a.unit.en) - order.indexOf(b.unit.en));
+const captions: Record<string, string> = {
+	Startup: en ? 'Time to first API response' : 'Время до ответа API',
+	Subscriptions: en ? 'Subscriptions per second' : 'Подписок в секунду',
+	'API reads': en ? 'API reads per second' : 'Чтений API в секунду',
+};
+const metrics = groups.map(({ title, rows, unit }) => {
+	const gowave = rows.find((row) => row.label === 'Gowave');
+	const upstream = rows.find((row) => row.label === 'Remnawave');
+	if (!gowave || !upstream || upstream.value <= 0)
+		throw new Error(`Invalid benchmark: ${title.en}`);
+	const memory = unit.en === 'MiB';
+	const scale = Math.max(...rows.map((row) => row.value));
+	return {
+		label: memory ? (en ? 'Memory' : 'Память') : title[lang],
+		title: captions[title.en] ?? title[lang],
+		change: percent.format(gowave.value / upstream.value - 1).replace('-', '−'),
+		rows: [gowave, upstream].map((row) => ({
+			...row,
+			quantity: number.format(row.value),
+			unit: unit[lang],
+			share: row.value / scale,
+		})),
+	};
+});
+---
+
+<section class="comparison" aria-labelledby={heading}>
+	<h2 id={heading} class="sr-only">{en ? 'Gowave vs. Remnawave' : 'Сравнение с Remnawave'}</h2>
+	<fieldset hidden>
+		<legend class="sr-only">{en ? 'Benchmark' : 'Показатель'}</legend>
+		{metrics.map(({ label }, index) => (
+			<label>
+				<input type="radio" name="benchmark" value={index} checked={index === 0} />
+				<span>{label}</span>
+			</label>
+		))}
+	</fieldset>
+	<div class="results" aria-live="polite" aria-atomic="true">
+		{metrics.map(({ title, change, rows }, index) => (
+			<figure hidden={index !== 0}>
+				<figcaption>
+					<strong>{change}</strong>
+					{title}
+				</figcaption>
+				<dl>
+					{rows.map(({ label, quantity, unit, share }) => (
+						<div class="series">
+							<dt>{label}</dt>
+							<dd>
+								<span class="metric-value">{quantity}</span> {unit}
+							</dd>
+							<dd class="matrix" aria-hidden="true" data-share={share}>
+								<div style={`width: ${share * 100}%`}></div>
+							</dd>
+						</div>
+					))}
+				</dl>
+			</figure>
+		))}
+	</div>
+	<div class="method">
+		<p>
+			{en
+				? 'We tested Gowave and Remnawave 3.4.11 with 1,000 users. Each panel had 2 CPU cores, 2 GiB of RAM and its own PostgreSQL 17 database.'
+				: 'Сравнили Gowave и Remnawave 3.4.11 на базе из 1 000 пользователей. У каждой панели по 2 ядра, 2 ГиБ памяти и своя база PostgreSQL 17.'}
+		</p>
+		<a class="home-link" href={`${root}/benchmarks/`}>
+			{en ? 'Methodology and results' : 'Методика и результаты'}
+			<Icon name="right-arrow" />
+		</a>
+	</div>
+</section>
+
+<script>
+import '../scripts/home-motion';
+</script>
+
+<style>
+.comparison {
+	display: grid;
+	grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+	grid-template-rows: auto auto 1fr;
+	align-items: start;
+	column-gap: var(--home-gap);
+	padding-block: var(--home-space);
+	border-top: 1px solid var(--gw-border);
+}
+
+fieldset:not([hidden]) {
+	grid-area: 1 / 2;
+	display: flex;
+	padding: 0;
+	margin: 0 0 2.25rem;
+	border: 0;
+	min-width: 0;
+	border-bottom: 1px solid var(--gw-border);
+}
+
+label {
+	position: relative;
+	flex: auto;
+}
+
+input {
+	position: absolute;
+	inset: 0;
+	appearance: none;
+	margin: 0;
+	width: 100%;
+	height: 100%;
+	cursor: pointer;
+}
+
+label span {
+	display: grid;
+	place-items: center;
+	min-height: 2.75rem;
+	padding-inline: 0.25rem;
+	font-size: clamp(0.875rem, 1.15vw, 1rem);
+	font-weight: 500;
+	color: var(--gw-muted);
+}
+
+input:checked + span {
+	color: var(--gw-accent-text);
+	box-shadow: 0 2px var(--gw-accent);
+}
+
+input:hover + span {
+	color: var(--gw-heading);
+}
+
+.results,
+figure:not([hidden]) {
+	display: contents;
+}
+
+figcaption {
+	grid-area: 1 / 1 / 3;
+	color: var(--gw-heading);
+	font-size: clamp(1.5rem, 2.4vw, 2rem);
+	line-height: 1.2;
+	font-weight: 540;
+	letter-spacing: -0.035em;
+	text-wrap: balance;
+}
+
+strong {
+	display: block;
+	margin: 0 0 1.1rem -0.045em;
+	color: var(--gw-accent-text);
+	font-size: clamp(5rem, 8.8vw, 8rem);
+	line-height: 1;
+	font-weight: 480;
+	letter-spacing: -0.06em;
+}
+
+.method {
+	grid-area: 3 / 1;
+}
+
+.method p {
+	max-width: 42ch;
+	margin: 1.2rem 0 0.85rem;
+	line-height: 1.65;
+	color: var(--gw-muted);
+}
+
+dl {
+	grid-area: 2 / 2 / 4;
+	display: grid;
+	gap: 2rem;
+	margin: 0;
+}
+
+.series {
+	container-type: inline-size;
+	display: grid;
+	grid-template-columns: auto 1fr;
+	align-items: baseline;
+	row-gap: 0.875rem;
+	font-weight: 500;
+	color: var(--gw-text);
+}
+
+.series:first-child {
+	color: var(--gw-accent-text);
+}
+
+dd {
+	justify-self: end;
+	margin: 0;
+	letter-spacing: -0.025em;
+}
+
+.metric-value {
+	font-size: 1.65rem;
+	line-height: 1;
+	font-variant-numeric: tabular-nums;
+	letter-spacing: -0.04em;
+}
+
+.matrix {
+	--ink: var(--gw-muted);
+	--pitch: calc(100cqw / 72);
+	--grid:
+		radial-gradient(circle, currentColor 32%, transparent 36%) 0 0 / var(--pitch) var(--pitch);
+	position: relative;
+	grid-column: 1 / -1;
+	width: 100%;
+	aspect-ratio: 6;
+	color: var(--gw-border);
+	background: var(--grid);
+}
+
+@container (width < 440px) {
+	.matrix {
+		--pitch: calc(100cqw / 48);
+	}
+}
+
+.matrix div {
+	height: 100%;
+	background: var(--grid);
+	color: var(--ink);
+}
+
+.matrix :global(canvas) {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+}
+
+.matrix:has(canvas) {
+	background: none;
+}
+
+.matrix:has(canvas) div {
+	visibility: hidden;
+}
+
+.series:first-child .matrix {
+	--ink: var(--gw-accent);
+}
+
+@media (width < 56rem) {
+	.comparison {
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-rows: auto;
+	}
+
+	figcaption,
+	dl,
+	.method,
+	fieldset:not([hidden]) {
+		grid-area: auto;
+	}
+
+	fieldset:not([hidden]) {
+		margin-bottom: 1.6rem;
+	}
+
+	figcaption {
+		text-align: center;
+		margin-bottom: 2.3rem;
+	}
+
+	strong {
+		margin-bottom: 0.65rem;
+	}
+
+	dl {
+		gap: 1.5rem;
+	}
+
+	.method p {
+		max-width: none;
+		margin: 1.65rem 0 0.35rem;
+		font-size: 0.9375rem;
+	}
+}
+
+@media (width < 27rem) {
+	label span {
+		font-size: clamp(0.7rem, 3.25vw, 0.85rem);
+	}
+}
+</style>

@@ -10,7 +10,14 @@ import WaveRibbons from './WaveRibbons.astro';
 
 const { entry, lang, siteTitleHref } = Astro.locals.starlightRoute;
 const english = lang === 'en';
-const { title, tagline, actions = [] } = entry.data.hero ?? {};
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const root = `${base}${english ? '/en' : ''}`;
+const { tagline, actions = [] } = entry.data.hero ?? {};
+const primary = actions[0];
+
+const headline = english
+	? { lead: 'A proxy panel', main: 'built in Go.' }
+	: { lead: 'Панель управления', main: 'прокси на Go.' };
 
 // Brand marks from Simple Icons v11 (https://github.com/simple-icons/simple-icons).
 const brands = [
@@ -32,40 +39,44 @@ const brands = [
 	</section>
 ) : (
 	<section class="gowave-hero" data-gowave-intro aria-labelledby="_top">
+		<WaveRibbons />
 		<div class="hero-copy">
 			<div class="hero-logo" aria-hidden="true">
 				<Fragment set:html={heroLogo} />
 				<span>Gowave</span>
 			</div>
 			<h1 id="_top" data-page-title>
-				<span class="sr-only">Gowave. </span>
-				{title}
+				<span class="hero-lead">{headline.lead}</span>{' '}
+				<span class="hero-main">{headline.main}</span>
 			</h1>
-			<p>{tagline}</p>
-			<div class="hero-actions">
-				{actions.map(({ link, text }) => (
-					<a href={link} class="gw-button primary">
-						{text}
+			<p class="hero-tagline">{tagline}</p>
+			{primary && (
+				<div class="hero-actions">
+					<span class="cta-glow">
+						<a href={primary.link} class="hero-cta">
+							{primary.text}
+							<Icon name="right-arrow" />
+						</a>
+					</span>
+					<a href={`${root}/migration/remnawave/`} class="hero-secondary">
+						{english ? 'Migrate from Remnawave' : 'Переезд с Remnawave'}
 						<Icon name="right-arrow" />
 					</a>
-				))}
-			</div>
-			<InstallCommand compact english={english} />
-			<div class="hero-brands">
-				<p>
-					{english ? 'Trusted by people who did not trust' : 'Нам доверяют те, кто не доверяет'}
-				</p>
-				<ul>
-					{brands.map(({ name, Logo }) => (
-						<li>
-							<Logo class="brand-mark" aria-hidden="true" />
-							{name}
-						</li>
-					))}
-				</ul>
-			</div>
+				</div>
+			)}
+			<InstallCommand english={english} />
 		</div>
-		<WaveRibbons />
+		<div class="hero-brands">
+			<p>{english ? 'Trusted by people who did not trust' : 'Нам доверяют те, кто не доверяет'}</p>
+			<ul>
+				{brands.map(({ name, Logo }) => (
+					<li>
+						<Logo class="brand-mark" aria-hidden="true" />
+						<span>{name}</span>
+					</li>
+				))}
+			</ul>
+		</div>
 	</section>
 )}
 
@@ -75,27 +86,38 @@ const brands = [
 	isolation: isolate;
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
-	place-items: center;
-	min-height: clamp(42rem, calc(97svh - var(--sl-nav-height)), 58rem);
-	padding-block: 4rem;
+	grid-template-rows: 1fr auto;
+	justify-items: center;
+	width: 100vw;
+	margin-inline: calc(50% - 50vw);
+	min-height: clamp(38rem, calc(100svh - var(--sl-nav-height)), 62rem);
+	padding: clamp(2.5rem, 6vh, 5.5rem) var(--gw-gutter) clamp(2rem, 5vh, 3.5rem);
+	overflow: hidden;
 }
+
 .hero-copy {
-	width: 100%;
-	min-width: 0;
+	position: relative;
+	z-index: 2;
+	align-self: start;
+	width: min(100%, 55rem);
+	margin-top: clamp(0rem, 5vh, 4rem);
 	text-align: center;
 }
+
 .hero-logo {
 	display: flex;
 	width: fit-content;
 	align-items: center;
 	gap: 0.26em;
 	margin-inline: auto;
+	margin-bottom: clamp(1.4rem, 3vh, 2.2rem);
 	color: var(--gw-heading);
 	font-size: clamp(2.5rem, 1.5rem + 4.2vw, 5.25rem);
 	font-weight: 680;
 	letter-spacing: -0.05em;
 	line-height: 1;
 }
+
 .hero-logo :global(svg) {
 	display: block;
 	flex: none;
@@ -109,65 +131,183 @@ const brands = [
 }
 
 h1 {
-	margin: clamp(1.6rem, 3vw, 2.4rem) 0 0;
-	color: var(--gw-heading);
-	font-size: clamp(2rem, 3.4vw, 3.25rem);
-	font-weight: 580;
-	letter-spacing: -0.055em;
+	margin: 0;
+	font-size: clamp(2.3rem, 4.35vw, 4.25rem);
+	font-weight: 530;
+	letter-spacing: -0.04em;
 	line-height: 1.04;
 	text-wrap: balance;
 }
 
-.hero-copy > p {
-	max-width: min(44ch, 50vw);
-	margin: 1.25rem auto 0;
-	font-size: clamp(1rem, 1.35vw, 1.22rem);
+.hero-lead,
+.hero-main {
+	display: block;
+}
+
+.hero-lead {
+	color: var(--gw-quiet);
+}
+
+.hero-main {
+	color: var(--gw-heading);
+}
+
+.hero-tagline {
+	max-width: 44ch;
+	margin: clamp(1rem, 2.2vh, 1.4rem) auto 0;
 	color: var(--gw-muted);
-	line-height: 1.5;
-	text-wrap: pretty;
+	font-size: clamp(0.92rem, 1.08vw, 1.04rem);
+	line-height: 1.48;
+	text-wrap: balance;
 }
 
 .hero-actions {
 	display: flex;
-	flex-wrap: wrap;
 	justify-content: center;
-	gap: 0.75rem;
-	margin-block: 2rem 1rem;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 0.7rem 1.6rem;
+	margin-top: clamp(1.85rem, 3.8vh, 2.85rem);
+}
+
+.cta-glow {
+	position: relative;
+	display: inline-flex;
+}
+
+.cta-glow::before {
+	content: "";
+	position: absolute;
+	z-index: -1;
+	left: 10%;
+	right: 10%;
+	bottom: -7px;
+	height: 18px;
+	border-radius: 50%;
+	background: linear-gradient(
+		90deg,
+		var(--gw-wave-a),
+		var(--gw-wave-b),
+		var(--gw-wave-c),
+		var(--gw-wave-b),
+		var(--gw-wave-a)
+	);
+	filter: blur(10px);
+	opacity: 0.72;
+	transition:
+		opacity 300ms var(--gw-ease),
+		transform 300ms var(--gw-ease);
+}
+
+.hero-cta {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5rem;
+	min-height: 2.8rem;
+	padding: 0.65rem 1.4rem;
+	border-radius: 999px;
+	background: var(--gw-cta-bg);
+	color: var(--gw-cta-ink);
+	font-size: 0.9375rem;
+	font-weight: 560;
+	letter-spacing: -0.015em;
+	text-decoration: none;
+	white-space: nowrap;
+	transition: transform 250ms var(--gw-ease);
+}
+
+.hero-cta :global(svg) {
+	width: 1.05em;
+	height: 1.05em;
+	transition: transform 220ms var(--gw-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.cta-glow:hover::before {
+		opacity: 0.96;
+		transform: translateY(3px) scale(1.05);
+	}
+
+	.cta-glow:hover .hero-cta {
+		transform: translateY(-1px);
+	}
+
+	.cta-glow:hover .hero-cta :global(svg) {
+		transform: translateX(2px);
+	}
+}
+
+.hero-cta:active {
+	transform: scale(0.98);
+}
+
+.hero-secondary {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	min-height: 2rem;
+	color: var(--gw-muted);
+	font-size: 0.875rem;
+	font-weight: 480;
+	text-decoration: none;
+	transition: color 180ms ease;
+}
+
+.hero-secondary :global(svg) {
+	width: 0.95em;
+	height: 0.95em;
+	transition: transform 180ms var(--gw-ease);
+}
+
+.hero-secondary:hover {
+	color: var(--gw-heading);
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.hero-secondary:hover :global(svg) {
+		transform: translateX(2px);
+	}
 }
 
 .hero-brands {
-	margin-block-start: clamp(2rem, 6vh, 3.5rem);
+	position: relative;
+	z-index: 2;
+	align-self: end;
+	margin-top: clamp(3rem, 8vh, 6rem);
+	text-align: center;
 }
 
 .hero-brands p {
 	margin: 0;
-	color: var(--gw-muted);
-	font-size: var(--sl-text-sm);
+	color: var(--gw-quiet);
+	font-size: 0.8125rem;
+	letter-spacing: -0.005em;
 }
 
 .hero-brands ul {
-	display: grid;
-	grid-template-columns: repeat(4, max-content);
+	display: flex;
+	flex-wrap: wrap;
 	justify-content: center;
-	gap: 0.75rem clamp(1rem, 4vw, 2.25rem);
-	margin: 0.75rem 0 0;
+	gap: 0.85rem clamp(1.5rem, 4.2vw, 3.6rem);
+	margin: 0.85rem 0 0;
 	padding: 0;
 	list-style: none;
 }
 
 .hero-brands li {
-	display: flex;
+	display: inline-flex;
 	align-items: center;
-	justify-content: center;
 	gap: 0.45rem;
-	color: var(--gw-text);
-	font-size: clamp(1rem, 1.5vw, 1.2rem);
-	font-weight: 580;
+	color: var(--gw-muted);
+	font-size: clamp(0.88rem, 1.08vw, 1.02rem);
+	font-weight: 520;
+	letter-spacing: -0.015em;
 }
 
 .brand-mark {
-	width: 1.2em;
-	height: 1.2em;
+	width: 1.05em;
+	height: 1.05em;
 	fill: currentColor;
 }
 
@@ -183,68 +323,47 @@ h1 {
 	margin-block: 1rem 2rem;
 }
 
-@media (width < 60rem) {
+@media (prefers-reduced-motion: reduce) {
+	.cta-glow::before,
+	.hero-cta,
+	.hero-cta :global(svg),
+	.hero-secondary,
+	.hero-secondary :global(svg) {
+		transition: none;
+	}
+}
+
+@media (width < 47.5rem) {
 	.gowave-hero {
-		min-height: auto;
-		padding-block: clamp(2.5rem, 7svh, 5rem) 0;
+		min-height: calc(100svh - var(--sl-nav-height));
+		padding-top: clamp(1.5rem, 5vh, 3rem);
 	}
+
+	.hero-copy {
+		margin-top: clamp(0rem, 2vh, 1.5rem);
+	}
+
 	h1 {
-		font-size: clamp(1.875rem, 7.8vw, 2.75rem);
-		margin-top: 1.5rem;
+		font-size: clamp(2.15rem, 9.5vw, 3.1rem);
 	}
-	.hero-copy > p {
-		max-width: 42ch;
-		margin-top: 1rem;
-	}
-	.hero-actions {
-		margin-block: 1.5rem 0.875rem;
-	}
-}
-@media (width < 38rem) {
+
 	.hero-brands ul {
+		display: grid;
 		grid-template-columns: repeat(2, max-content);
-	}
-	.hero-brands li {
-		justify-content: flex-start;
-	}
-}
-@media (width < 32rem) {
-	.hero-actions {
-		gap: 0.5rem;
-	}
-
-	.hero-actions :global(.gw-button) {
-		font-size: 0.95rem;
-		padding-inline: 1.25rem;
-		gap: 0.55rem;
+		justify-items: start;
+		gap: 0.75rem 2rem;
 	}
 }
 
-@media (prefers-reduced-motion: no-preference) {
-	.hero-copy > :global(:where(:not(.install-terminal))) {
-		animation: arrive 550ms var(--gw-ease) backwards;
+@media (height < 48rem) {
+	.gowave-hero {
+		padding-block: 1.5rem;
 	}
-
-	.hero-copy h1 {
-		animation-delay: 80ms;
+	.hero-copy {
+		margin-top: 0;
 	}
-
-	.hero-copy > p {
-		animation-delay: 140ms;
-	}
-
-	.hero-actions {
-		animation-delay: 190ms;
-	}
-
 	.hero-brands {
-		animation-delay: 340ms;
-	}
-	@keyframes arrive {
-		from {
-			transform: translateY(10px);
-			opacity: 0.25;
-		}
+		margin-top: 2rem;
 	}
 }
 </style>

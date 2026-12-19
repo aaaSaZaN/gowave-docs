@@ -158,7 +158,7 @@ A fresh install still needs a terminal, because it asks about the domain, the pr
 Try this mode on a test server. We advise against using it for your primary panel. The author makes no guarantee that the script will work and accepts no responsibility for errors, failures, or their consequences.
 :::
 
-With `--my-next-install-would-be-manual`, the installer sets up the SQLite panel under systemd, installs Gowave Node on the same server, and runs the subscription page in Docker. It registers the node with the panel and creates a VLESS REALITY profile, a host, and the `Gowave Reality` squad. Assign test users to that squad when you create them.
+The `--my-next-install-would-be-manual` flag enables all-in-one mode. The installer sets up the SQLite panel under systemd, installs Gowave Node on the same server, and runs the subscription page in Docker. It registers the node with the panel and creates a VLESS REALITY profile, a host, and the `Gowave Reality` squad. Assign test users to that squad when you create them.
 
 Point three distinct DNS names at the server, one for the panel, one for the subscription page, and one for the node and its Selfsteal site. Use DNS only for the node's domain, with CDN proxying disabled. Nginx stream routes connections on TCP port `443` by server name (SNI). Certbot issues a certificate for all three names using port `80`.
 

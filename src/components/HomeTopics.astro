@@ -1,512 +1,383 @@
 ---
 import { Icon } from '@astrojs/starlight/components';
+import SocialIcons from '@astrojs/starlight/components/SocialIcons.astro';
 import { wavePath } from '../lib/wave';
-import FeatureArt from './FeatureArt.astro';
-import InstallCommand from './InstallCommand.astro';
+import HomeBenchmarks from './HomeBenchmarks.astro';
 
 interface Props {
 	lang: 'ru' | 'en';
 }
 
-const en = Astro.props.lang === 'en';
-const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const root = base + (en ? '/en' : '');
-const featuresId = en ? 'why-gowave' : 'почему-gowave';
-const features = [
-	{
-		title: en ? 'Remnawave API' : 'API Remnawave',
-		description: en
-			? 'Use the same web interface, clients and integrations with the Go backend.'
-			: 'Бэкенд на Go сохраняет веб-интерфейс Remnawave и поддерживает его API.',
-		link: `${base}/api/`,
-		diagram: 'api',
-	},
-	{
-		title: 'SQLite',
-		description: en
-			? 'Run the panel as a systemd service. SQLite stores your data in a single file.'
-			: 'Панель работает как служба systemd. SQLite хранит данные в одном файле.',
-		link: `${root}/install/systemd/`,
-		diagram: 'file',
-	},
-	{
-		title: 'PostgreSQL',
-		description: en
-			? 'Deploy with Docker Compose or move an existing SQLite installation in one command.'
-			: 'Разверните панель через Docker Compose или перенесите данные из SQLite одной командой.',
-		link: `${root}/install/docker/`,
-		diagram: 'server',
-	},
-] as const;
+const { lang } = Astro.props;
+const en = lang === 'en';
+const root = import.meta.env.BASE_URL.replace(/\/$/, '') + (en ? '/en' : '');
+const experiment = en ? 'experimental-setup' : 'экспериментальная-установка';
 const migrations = [
 	{
-		label: 'Remnawave',
-		description: en ? 'Move to SQLite or PostgreSQL' : 'Перенос в SQLite или PostgreSQL',
+		name: 'Remnawave',
 		path: 'remnawave',
+		detail: en ? 'Move to SQLite or PostgreSQL' : 'Переезд на SQLite или PostgreSQL',
 	},
 	{
-		label: 'PasarGuard',
-		description: en ? 'Import users, profiles and nodes' : 'Импорт пользователей, профилей и нод',
+		name: 'PasarGuard',
 		path: 'pasarguard',
+		detail: en ? 'Import users, profiles and nodes' : 'Импорт пользователей, профилей и нод',
 	},
 	{
-		label: '3x-ui',
-		description: en ? 'Import clients manually from SQLite' : 'Ручной импорт клиентов из SQLite',
+		name: '3x-ui',
 		path: '3x-ui',
+		detail: en ? 'Import clients from SQLite via the CLI' : 'Перенос клиентов из SQLite через CLI',
 	},
 ];
-const topics = [
-	{
-		label: en ? 'Panel' : 'Панель',
-		description: en
-			? 'Set up an administrator and an Xray profile.'
-			: 'Создайте администратора и профиль Xray.',
-		path: 'overview/quick-start',
-	},
-	{
-		label: en ? 'Node' : 'Нода',
-		description: en
-			? 'Connect the Go node or remnawave/node.'
-			: 'Подключите Go-ноду или remnawave/node.',
-		path: 'install/node/install',
-	},
-	{
-		label: en ? 'Subscription' : 'Подписка',
-		description: en
-			? 'Add the subscription link to your client.'
-			: 'Добавьте ссылку на подписку в клиент.',
-		path: 'install/subscription-page/same-server',
-	},
-];
-const experiment = en ? 'experimental-setup' : 'экспериментальная-установка';
+
+// Combine the dotted strands into a single path for each source.
+function stream(source: number) {
+	return Array.from({ length: 11 }, (_, i) => {
+		const y = 50 + source * 100 + (i - 5) * 4;
+		const end = 150 + (source - 1) * 16 + (i - 5) * 3;
+		return `M0 ${y} C180 ${y} 180 ${end + (5 - i) * 13} 400 ${end}`;
+	}).join(' ');
+}
+const waves = [0, 1, 2].map((level) =>
+	Array.from({ length: 8 }, (_, i) => wavePath((level * 8 + i) / 24, 0.6)).join(' '),
+);
 ---
 
-<div class="home-topics not-content">
-	<section aria-labelledby={featuresId}>
-		<div class="home-heading">
-			<h2 id={featuresId}>{en ? 'How Gowave works' : 'Как устроен Gowave'}</h2>
-			<a href={`${root}/overview/comparison/`} class="home-link">
-				{en ? 'Compare features' : 'Сравнить возможности'}
-				<Icon name="right-arrow" />
-			</a>
-		</div>
-		<div class="features">
-			{features.map(({ title, description, link, diagram }) => (
-				<a
-					href={link}
-					data-feature={diagram}
-					data-astro-reload={diagram === 'api' ? '' : undefined}
-				>
-					<FeatureArt diagram={diagram} />
-					<h3>
-						{title}
-						<Icon name="right-arrow" />
-					</h3>
-					<p>{description}</p>
+<div class="home-sheet not-content">
+	<HomeBenchmarks lang={lang} root={root} />
+	<section class="migration" aria-labelledby="migration">
+		<h2 id="migration">{en ? 'Migrate to Gowave' : 'Переход на Gowave'}</h2>
+		<div class="sources">
+			{migrations.map(({ name, path, detail }) => (
+				<a href={`${root}/migration/${path}/`}>
+					<strong>{name}</strong>
+					<span>{detail}</span>
+					<Icon name="right-arrow" />
 				</a>
 			))}
-		</div>
-	</section>
-	<section class="split" aria-labelledby="install">
-		<div>
-			<h2 id="install">{en ? 'Server installation' : 'Установка на сервер'}</h2>
-			<p>
-				{en
-					? 'Point your domain at a Linux server, then run the command over SSH. The installer will ask which database to use and set up HTTPS with Caddy or Nginx.'
-					: 'Направьте домен на Linux-сервер и выполните команду по SSH. Установщик предложит выбрать базу и настроит HTTPS через Caddy или Nginx.'}
-			</p>
-			<a href={`${root}/install/installer/`} class="home-link">
-				{en ? 'Read the installation guide' : 'Инструкция по установке'}
-				<Icon name="right-arrow" />
-			</a>
-		</div>
-		<div class="install">
-			<InstallCommand english={en} />
-			<a href={`${root}/install/installer/#${experiment}`}>
-				{en
-					? 'Experimental setup with a node and subscription page'
-					: 'Экспериментальная установка с нодой и страницей подписки'}
-			</a>
-			<a href="https://github.com/aaaSaZaN/gowave-ansible">
-				{en ? 'Ansible playbooks' : 'Плейбуки Ansible'} <Icon name="external" />
-			</a>
-		</div>
-	</section>
-	<div class="link-groups">
-		{[
-			{
-				title: en ? 'Migrating to Gowave' : 'Переход на Gowave',
-				id: 'migration',
-				items: migrations,
-			},
-			{
-				title: en ? 'Your first connection' : 'Первое подключение',
-				id: 'home-workflow-title',
-				items: topics,
-			},
-		].map(({ title, id, items }) => (
-			<section class="links" aria-labelledby={id}>
-				<h2 id={id}>{title}</h2>
-				<ul>
-					{items.map(({ label, description, path }) => (
-						<li>
-							<a href={`${root}/${id === 'migration' ? 'migration/' : ''}${path}/`}>
-								<span>{label}</span>
-								<span>{description}</span>
-								<Icon name="right-arrow" />
-							</a>
-						</li>
+			<div class="flow" aria-hidden="true">
+				<svg
+					aria-hidden="true"
+					viewBox="0 0 400 300"
+					preserveAspectRatio="none"
+					fill="none"
+					stroke-linecap="round"
+				>
+					<defs>
+						<linearGradient id="streams">
+							<stop stop-color="var(--gw-wave-a)" stop-opacity=".3" />
+							<stop offset=".7" stop-color="var(--gw-wave-b)" />
+							<stop offset="1" stop-color="var(--gw-wave-c)" />
+						</linearGradient>
+					</defs>
+					{migrations.map((_, i) => (
+						<path d={stream(i)} stroke="url(#streams)" stroke-width="2.2" stroke-dasharray=".1 6" />
 					))}
-				</ul>
-			</section>
-		))}
-	</div>
-	<section class="closing" aria-labelledby="try">
-		<div class="closing-copy">
-			<h2 id="try">{en ? 'Try Gowave is coming soon' : 'Try Gowave скоро появится'}</h2>
-			<p>
-				{en
-					? 'The Try Gowave demo is on the way. Until then, you can install Gowave on your own server in a couple of minutes.'
-					: 'Демо-панель Try Gowave ещё готовится. Пока Gowave можно поставить на свой сервер за пару минут.'}
-			</p>
-		</div>
-		<div class="closing-action">
-			<svg
-				aria-hidden="true"
-				viewBox="0 0 760 640"
-				preserveAspectRatio="none"
-				fill="none"
-				stroke-width="2.5"
-			>
-				{Array.from({ length: 20 }, (_, i) => (
-					<path
-						d={wavePath(i / 16 - 0.2, 0.08)}
-						stroke={i < 3 ? 'var(--gw-coral)' : 'var(--gw-accent)'}
-					/>
-				))}
-			</svg>
-			<div class="coming-soon" data-try-soon>
-				<span class="coming-soon-dot" aria-hidden="true"></span>
-				<span>{en ? 'Try Gowave · Coming soon' : 'Try Gowave · Скоро'}</span>
+				</svg>
 			</div>
 		</div>
 	</section>
+	<section class="experiment" aria-labelledby="home-workflow-title">
+		<svg
+			class="tide"
+			viewBox="0 60 760 540"
+			preserveAspectRatio="none"
+			fill="none"
+			aria-hidden="true"
+		>
+			{waves.map((wave, i) => (
+				<path
+					d={wave}
+					stroke={`var(--gw-wave-${['a', 'b', 'c'][i]})`}
+					stroke-opacity={0.75 - i * 0.2}
+					stroke-width="2.8"
+					stroke-linecap="round"
+					stroke-dasharray=".1 9"
+				/>
+			))}
+		</svg>
+		<h2 id="home-workflow-title">
+			{en ? 'Experimental all-in-one setup' : 'Экспериментальная установка — всё в одном'}
+		</h2>
+		<p>
+			{en
+				? 'Run the panel, node and subscription page on one test server. You’ll need three domain names.'
+				: 'Панель, нода и страница подписки на одном тестовом сервере. Понадобятся три доменных имени.'}
+		</p>
+		<a class="home-link" href={`${root}/install/installer/#${experiment}`}>
+			{en ? 'Setup guide' : 'Как установить'}
+			<Icon name="right-arrow" />
+		</a>
+	</section>
+	<nav class="guides" aria-label={en ? 'Project links' : 'Ссылки проекта'}>
+		<a href={`${root}/overview/quick-start/`}>{en ? 'Documentation' : 'Документация'}</a>
+		<a href={`${root}/overview/comparison/`}
+			>{en ? 'Compare features' : 'Сравнение возможностей'}</a
+		>
+		<a href={`${root}/install/installer/`}>{en ? 'Installer' : 'Установщик'}</a>
+		<SocialIcons />
+	</nav>
 </div>
 
-<script>
-import '../scripts/home-motion';
-</script>
-
 <style>
-.home-topics {
-	margin: 0;
+/* Defer offscreen diagrams and retain their measured heights for back navigation. */
+@media screen {
+	.migration {
+		content-visibility: auto;
+		contain-intrinsic-block-size: auto 27rem;
+	}
 }
 
 section {
-	border-top: 1px solid var(--gw-border);
 	padding-block: var(--home-space);
 }
 
-h2,
-h3,
-p,
-ul {
+h2 {
 	margin: 0;
 }
 
-h2 {
-	overflow-wrap: anywhere;
+.migration {
+	border-block: 1px solid var(--gw-border);
 }
 
-p {
-	font-size: 1.0625rem;
-	line-height: 1.6;
-	color: var(--gw-muted);
-	text-wrap: pretty;
+.sources {
+	position: relative;
+	margin-top: clamp(1.75rem, 4vw, 3rem);
 }
 
-.home-heading,
-.closing,
-.closing-action {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	flex-wrap: wrap;
-	gap: 1.5rem;
-}
-
-.features {
+.sources a {
 	display: grid;
-	grid-template-columns: repeat(3, minmax(0, 1fr));
-	gap: 1.25rem;
-	margin-top: clamp(2rem, 4vw, 3.5rem);
-}
-
-.features a {
-	padding: clamp(1.25rem, 2.5vw, 2rem);
-	border: 1px solid var(--gw-border);
-	border-radius: var(--gowave-radius);
-	background: color-mix(in srgb, var(--gw-surface) 88%, transparent);
-	backdrop-filter: blur(6px);
+	grid-template-columns: 1fr auto;
+	align-items: center;
+	padding-block: 1.3rem;
+	border-top: 1px solid var(--gw-border);
+	width: 40%;
 	color: var(--gw-heading);
 	text-decoration: none;
 }
 
-.features h3 {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 0.5rem;
-	margin-block: 2.5rem 0.625rem;
-	font-size: clamp(1.25rem, 2vw, 1.75rem);
-	font-weight: 580;
+.sources :where(a:last-of-type) {
+	border-bottom: 1px solid var(--gw-border);
+}
+
+.sources strong {
+	font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+	font-weight: 540;
 	letter-spacing: -0.035em;
+	line-height: 1.3;
 }
 
-.features p {
-	font-size: 1rem;
+.sources a:is(:hover, :focus-visible) strong {
+	color: var(--gw-accent-text);
 }
 
-.closing-copy p {
-	max-width: 44ch;
-}
-
-.split {
-	position: relative;
-	isolation: isolate;
-	display: grid;
-	grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-	align-items: center;
-	gap: var(--home-gap);
-}
-
-.split::before {
-	content: "";
-	position: absolute;
-	z-index: -1;
-	pointer-events: none;
-	right: 2%;
-	top: 14%;
-	width: min(36rem, 62%);
-	height: 72%;
-	background: radial-gradient(
-		circle at 50% 50%,
-		color-mix(in srgb, var(--gw-blue) 12%, transparent),
-		color-mix(in srgb, var(--gw-accent) 6%, transparent) 46%,
-		transparent 72%
-	);
-	filter: blur(28px);
-}
-
-:global([data-theme="light"]) .split::before {
-	opacity: 0.55;
-}
-
-.split h2 + p {
-	margin-block: 1.5rem 1rem;
-}
-
-.install {
-	display: grid;
-	gap: 0.25rem;
-}
-
-.install a {
-	display: inline-flex;
-	align-items: center;
-	gap: 0.35rem;
-	min-height: 2.75rem;
-	width: fit-content;
+.sources span {
+	margin-top: 0.25rem;
 	color: var(--gw-muted);
-	text-decoration-color: var(--gw-border-strong);
-	text-underline-offset: 0.2em;
-	line-height: 1.5;
+	font-size: clamp(0.9rem, 1.25vw, 1rem);
 }
 
-.link-groups {
-	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: var(--home-gap);
-}
-
-.link-groups h2 {
-	margin-bottom: 2rem;
-}
-
-ul {
-	padding: 0;
-	list-style: none;
-}
-
-li + li {
-	border-top: 1px solid var(--gw-border);
-}
-
-.links li a {
-	display: grid;
-	grid-template-columns: 1fr auto;
-	align-items: center;
-	gap: 0.25rem 1rem;
-	padding-block: 1.375rem;
-	color: var(--gw-text);
-	text-decoration: none;
-}
-
-li:first-child a {
-	padding-top: 0;
-}
-
-li:last-child a {
-	padding-bottom: 0;
-}
-
-.install a:first-of-type {
-	margin-block-start: 0.65rem;
-}
-
-li span + span {
-	color: var(--gw-muted);
-	line-height: 1.5;
-}
-
-li span:first-child {
-	font-size: clamp(1.25rem, 2vw, 1.625rem);
-	font-weight: 550;
-	letter-spacing: -0.035em;
-	line-height: 1.25;
-}
-
-li :global(svg),
-h3 :global(svg) {
+.sources :global(a svg) {
 	grid-area: 1 / 2 / 3;
-	flex: none;
+	margin-left: 1rem;
 	font-size: 1.35rem;
 	color: var(--gw-accent-text);
 }
 
-.closing-copy {
-	display: grid;
-	gap: 0.85rem;
-}
-
-.closing h2 {
-	max-width: 17ch;
-}
-
-.coming-soon {
-	display: inline-flex;
-	flex: none;
-	min-height: 3.125rem;
+.flow {
+	position: absolute;
+	inset: 0 0 0 44%;
+	display: flex;
 	align-items: center;
-	gap: 0.65rem;
-	padding: 0.65rem 1.25rem;
-	border: 1px solid color-mix(in srgb, var(--gw-blue) 42%, var(--gw-border));
-	border-radius: var(--gowave-radius);
-	background: color-mix(in srgb, var(--gw-surface) 88%, var(--gw-blue) 12%);
-	color: var(--gw-heading);
-	font: 560 0.975rem / 1.3 var(--gw-font);
-	letter-spacing: -0.02em;
-	white-space: nowrap;
 }
 
-.coming-soon-dot {
-	width: 0.5rem;
-	height: 0.5rem;
-	flex: none;
-	border-radius: 50%;
-	background: var(--gw-blue);
-	box-shadow: 0 0 0 4px color-mix(in srgb, var(--gw-blue) 22%, transparent);
+.flow svg {
+	width: 68%;
+	height: 100%;
 }
 
-.closing-action svg {
-	flex: 1;
-	min-width: 0;
-	height: clamp(8rem, 13vw, 12rem);
-	opacity: 0.8;
-	mask-image: linear-gradient(90deg, transparent, #000 28% 72%, transparent);
+.flow path {
+	opacity: 0.65;
 }
 
-.install a:hover,
-.links a:hover {
+.flow::after {
+	content: "";
+	width: 32%;
+	aspect-ratio: 1;
+	background: linear-gradient(155deg, var(--gw-wave-a), var(--gw-wave-c) 60%, var(--gw-wave-b));
+	mask-image: url("../assets/icon-dark.svg"), radial-gradient(circle, #000 40%, transparent 46%);
+	mask-size:
+		100% 100%,
+		5px 5px;
+	mask-repeat: no-repeat, repeat;
+	mask-composite: intersect;
+}
+
+.sources:has(a:is(:hover, :focus-visible)) path {
+	opacity: 0.13;
+}
+
+.sources a:nth-child(1):is(:hover, :focus-visible) ~ .flow path:nth-of-type(1),
+.sources a:nth-child(2):is(:hover, :focus-visible) ~ .flow path:nth-of-type(2),
+.sources a:nth-child(3):is(:hover, :focus-visible) ~ .flow path:nth-of-type(3) {
+	opacity: 1;
+}
+
+.experiment {
+	position: relative;
+	isolation: isolate;
+	margin-inline: calc(50% - 50vw);
+	padding-inline: var(--gw-gutter);
+	text-align: center;
+	padding-block: var(--home-space);
+}
+
+.tide {
+	position: absolute;
+	z-index: -1;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	mask-image: linear-gradient(to right, #000, transparent 25%, transparent 75%, #000);
+}
+
+.experiment h2 {
+	font-size: clamp(1.7rem, 3.35vw, 2.85rem);
+}
+
+.experiment p {
+	max-width: 44ch;
+	font-size: clamp(1rem, 1.45vw, 1.125rem);
+	line-height: 1.6;
+	color: var(--gw-muted);
+	margin: 1.15rem auto 0.75rem;
+	text-wrap: balance;
+}
+
+.experiment .home-link {
+	justify-content: center;
+}
+
+.guides {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 0 1.6rem;
+	padding-block: 1rem;
+	border-top: 1px solid var(--gw-border);
+	align-items: center;
+}
+
+.guides :global(a) {
+	margin: 0;
+	display: inline-flex;
+	align-items: center;
+	min-height: 2.75rem;
+	color: var(--gw-muted);
+	font-size: 0.925rem;
+	text-decoration: none;
+}
+
+.guides :global(a:hover) {
 	color: var(--gw-accent-text);
 }
 
-.features a:hover {
-	border-color: var(--gw-accent);
-	box-shadow: 0 12px 32px -18px color-mix(in srgb, var(--gw-accent) 45%, transparent);
-}
-
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-	.features a,
-	li :global(svg) {
-		transition:
-			transform 160ms var(--gw-ease),
-			border-color 150ms ease,
-			box-shadow 180ms ease;
-	}
-	.features a:hover {
-		transform: translateY(-2px);
-	}
-	li a:hover :global(svg) {
-		transform: translateX(3px);
-	}
-}
-
 @media (prefers-reduced-motion: no-preference) {
-	.coming-soon-dot {
-		animation: soon-pulse 2.4s ease-in-out infinite;
+	.flow.arrived svg {
+		transform-origin: left center;
+		animation: connect 750ms var(--gw-ease);
+	}
+	.flow.arrived::after {
+		animation: gather 650ms 220ms var(--gw-ease) backwards;
+	}
+	@keyframes connect {
+		from {
+			transform: scaleX(0.12);
+			opacity: 0;
+		}
+	}
+	@keyframes gather {
+		from {
+			transform: translateX(-22%) scale(0.65);
+			opacity: 0;
+		}
 	}
 
-	@keyframes soon-pulse {
-		0%,
-		100% {
-			box-shadow: 0 0 0 4px color-mix(in srgb, var(--gw-blue) 22%, transparent);
-		}
-		50% {
-			box-shadow: 0 0 0 7px color-mix(in srgb, var(--gw-blue) 10%, transparent);
-		}
+	.flow path {
+		transition: opacity 240ms ease;
+	}
+
+	.flow::after {
+		transition: transform 450ms var(--gw-ease);
+	}
+
+	.sources a:is(:hover, :focus-visible) ~ .flow::after {
+		transform: scale(1.04);
 	}
 }
 
-@media (width < 62rem) {
-	.split {
-		grid-template-columns: minmax(0, 1fr);
+@media (width < 56rem) {
+	.sources a {
+		width: 54%;
 	}
 
-	.split::before {
-		inset: auto 0 0;
+	.flow {
+		left: 57%;
+	}
+
+	.flow::after {
+		mask-size:
+			100% 100%,
+			3px 3px;
+	}
+
+	.tide {
+		mask-image: linear-gradient(to right, #000, transparent 25%, transparent 75%, #000);
+	}
+}
+
+@media (width < 39rem) {
+	.sources {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.sources a {
 		width: 100%;
-		height: 55%;
+		padding-block: 1rem;
 	}
 
-	.features {
-		grid-template-columns: minmax(0, 1fr);
+	.flow {
+		position: relative;
+		inset: auto;
+		order: -1;
+		height: 9rem;
+		margin-bottom: 1.7rem;
 	}
 
-	.features h3 {
-		margin-top: 1.5rem;
+	.flow svg {
+		width: 70%;
 	}
 
-	.closing-action svg {
-		display: none;
+	.flow::after {
+		width: 30%;
 	}
-}
 
-@media (width < 54rem) {
-	.link-groups {
-		grid-template-columns: minmax(0, 1fr);
-		gap: 0;
+	.tide {
+		inset-block: auto 0;
+		height: 28%;
 	}
-}
 
-@media (min-width: 62rem) {
-	.closing {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: var(--home-gap);
+	.experiment {
+		padding-block: 3.5rem 5rem;
 	}
-	.closing-action {
-		flex-wrap: nowrap;
+
+	.experiment p {
+		max-width: 32ch;
+	}
+
+	.guides {
+		column-gap: 1.25rem;
 	}
 }
 </style>

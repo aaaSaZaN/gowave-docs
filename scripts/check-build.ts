@@ -98,67 +98,78 @@ for (const file of files) {
 
 assert(pages.size > 0, 'Build contains no HTML pages');
 assert(files.has('pagefind/pagefind.js'), 'Search index is missing');
-const specialRoutes = new Set(['index.html', 'en/index.html', 'api/index.html']);
+const homePages = new Set(['index.html', 'en/index.html']);
+const specialRoutes = new Set([...homePages, 'api/index.html']);
 for (const [file, page] of pages) {
 	assert(!page.hasTryLink, `${file}: unexpected external Try Gowave link`);
-	assert(page.background, `${file}: missing background wave artwork`);
+	// Splash pages (the two home pages and 404) have no article edge-wave backdrop.
+	assert.equal(
+		page.background,
+		!homePages.has(file) && file !== '404.html',
+		`${file}: unexpected background wave state`,
+	);
 	if (file !== 'api/index.html') assert(page.router, `${file}: missing client router`);
 	if (specialRoutes.has(file)) continue;
 	assert(page.docsHeading, `${file}: missing the shared documentation heading`);
 	assert(!page.homeIntro, `${file}: unexpectedly renders the landing page intro`);
 }
 
-// Both landing pages must expose their logo, localized actions, and benchmark in the static HTML.
+// Both landing pages must expose their logo, localized actions, dot-matrix fallback and summary metrics.
 for (const prefix of ['', 'en/']) {
 	const home = pages.get(`${prefix}index.html`);
 	assert(home, `${prefix}index.html: missing landing page`);
 	assert(home.ids.has('_top'), `${prefix}index.html: missing accessible heading`);
-	for (const anchor of ['home-workflow-title', prefix ? 'why-gowave' : 'почему-gowave']) {
+	for (const anchor of [
+		'install',
+		'migration',
+		'home-workflow-title',
+		prefix ? 'why-gowave' : 'почему-gowave',
+	]) {
 		assert(home.ids.has(anchor), `${prefix}index.html: missing original anchor #${anchor}`);
 	}
 	const intro = {
 		parts: 0,
 		actions: [] as string[],
 		primaryActions: 0,
-		values: [] as string[],
-		metrics: 0,
-		strands: 0,
-		streams: 0,
-		layers: 0,
-		cylinders: 0,
+		elements: 0,
+		wavePaths: 0,
+		dots: 0,
+		databaseChoices: 0,
+		heroCommands: 0,
+		metricValues: [] as string[],
 		brands: '',
 		commands: [] as string[],
-		comingSoon: '',
 	};
 	const rewriter = new HTMLRewriter()
+		.on('body *', {
+			element() {
+				intro.elements++;
+			},
+		})
 		.on('[data-gowave-intro] .hero-logo svg path', {
 			element() {
 				intro.parts++;
 			},
 		})
-		.on('[data-gowave-intro] .wave-layer svg path[d]', {
-			element() {
-				intro.strands++;
+		.on('[data-gowave-intro] .wave-art path[d]', {
+			element(element) {
+				intro.wavePaths++;
+				intro.dots += element.getAttribute('d')?.match(/M/g)?.length ?? 0;
 			},
 		})
-		.on('[data-feature="api"] svg [data-stream]', {
+		.on('[data-install-terminal] input[name="database"]', {
 			element() {
-				intro.streams++;
-			},
-		})
-		.on('[data-feature="file"] svg [data-layer]', {
-			element() {
-				intro.layers++;
-			},
-		})
-		.on('[data-feature="server"] svg [data-cylinder]', {
-			element() {
-				intro.cylinders++;
+				intro.databaseChoices++;
 			},
 		})
 		.on('.hero-brands', {
 			text(chunk) {
 				intro.brands += chunk.text;
+			},
+		})
+		.on('[data-gowave-intro] #install [data-install-source]', {
+			element() {
+				intro.heroCommands++;
 			},
 		})
 		.on('[data-install-source]', {
@@ -169,44 +180,54 @@ for (const prefix of ['', 'en/']) {
 				intro.commands[intro.commands.length - 1] += chunk.text;
 			},
 		})
-		.on('.closing [data-try-soon]', {
-			text(chunk) {
-				intro.comingSoon += chunk.text;
+		.on('[data-gowave-intro] .hero-actions a.hero-cta[href]', {
+			element(element) {
+				intro.actions.push(element.getAttribute('href') ?? '');
+				intro.primaryActions++;
 			},
 		})
-		.on('[data-gowave-intro] .hero-actions a[href]', {
+		.on('[data-gowave-intro] .hero-actions a.hero-secondary[href]', {
 			element(element) {
 				intro.actions.push(element.getAttribute('href') ?? '');
 			},
 		})
-		.on('[data-gowave-intro] .hero-actions a.gw-button.primary', {
-			element() {
-				intro.primaryActions++;
-			},
-		})
-		.on('.bench-home [data-home-metric]', {
-			element() {
-				intro.metrics++;
-			},
-		})
-		.on('.bench-home [data-home-metric]:not([hidden]) .bench-value', {
+		.on('.home-sheet .metric-value', {
 			text(chunk) {
-				if (chunk.text.trim()) intro.values.push(chunk.text.trim());
+				if (chunk.text.trim()) intro.metricValues.push(chunk.text.trim());
 			},
 		});
 	await rewriter.transform(new Response(Bun.file(`${directory}/${prefix}index.html`))).text();
 	assert(intro.parts > 1, `${prefix}index.html: missing the Gowave hero logo paths`);
-	assert(
-		intro.comingSoon.includes('Try Gowave') &&
-			intro.comingSoon.includes(prefix ? 'Coming soon' : 'Скоро'),
-		`${prefix}index.html: missing Try Gowave coming-soon badge below the guides`,
-	);
 	assert.equal(intro.primaryActions, 1, `${prefix}index.html: expected one primary hero button`);
-	assert.equal(intro.strands, 54, `${prefix}index.html: incomplete static wave artwork`);
+	// Local budget for both languages, including the static illustrations.
 	assert(
-		intro.streams > 1 && intro.layers > 1 && intro.cylinders === 3,
-		`${prefix}index.html: incomplete SVG diagrams`,
+		intro.elements < 600,
+		`${prefix}index.html: landing page grew to ${intro.elements} elements`,
 	);
+	assert.equal(intro.wavePaths, 8);
+	assert.equal(intro.databaseChoices, 0);
+	assert(intro.dots > 100, `${prefix}index.html: incomplete static dot-matrix artwork`);
+	const root = `${base}/${prefix}`;
+	for (const path of [
+		'install/installer/',
+		'overview/comparison/',
+		'benchmarks/',
+		'migration/remnawave/',
+		'migration/pasarguard/',
+		'migration/3x-ui/',
+	]) {
+		assert(home.links.includes(root + path), `${prefix}index.html: missing link to ${path}`);
+	}
+	const experiment = prefix ? 'experimental-setup' : 'экспериментальная-установка';
+	const experimentalLink = new URL(`${root}install/installer/#${experiment}`, site);
+	for (const source of ['', 'overview/quick-start/']) {
+		const page = pages.get(`${prefix}${source}index.html`);
+		const url = new URL(root + source, site);
+		assert(
+			page?.links.some((link) => new URL(link, url).href === experimentalLink.href),
+			`${url.pathname}: missing experimental setup link`,
+		);
+	}
 	for (const label of [
 		prefix ? 'Trusted by people who did not trust' : 'Нам доверяют те, кто не доверяет',
 		'Google',
@@ -215,18 +236,21 @@ for (const prefix of ['', 'en/']) {
 		'Anthropic',
 	])
 		assert(intro.brands.includes(label), `Missing ${label} on ${prefix}index.html`);
-	assert.deepEqual(intro.actions, [`${base}/${prefix}overview/quick-start/`]);
-	assert(home.links.includes(`${base}/${prefix}migration/remnawave/`));
+	assert.deepEqual(intro.actions, [`${root}overview/quick-start/`, `${root}migration/remnawave/`]);
 	const guide = await Bun.file(`src/content/docs/${prefix}overview/quick-start.md`).text();
 	const install = guide.match(/^```bash\n([^\n]+)\n```/m)?.[1];
 	assert(install, 'Missing installation command in the quick start guide');
-	assert.deepEqual(intro.commands, [Bun.escapeHTML(install), Bun.escapeHTML(install)]);
-	assert.equal(intro.metrics, benchmarkData.groups.length);
-	const memory = benchmarkData.groups.find((group) => group.unit.en === 'MiB');
-	assert(memory);
+	assert.equal(intro.heroCommands, 1);
+	assert.deepEqual(intro.commands, [Bun.escapeHTML(install)]);
+	const expected = benchmarkData.groups.flatMap((group) => group.rows.map((row) => row.value));
 	assert.deepEqual(
-		intro.values,
-		memory.rows.map(({ value }) => String(value)),
+		intro.metricValues.map((value) => Number(value.replace(/[,\s]/g, ''))).sort((a, b) => a - b),
+		expected.sort((a, b) => a - b),
+		`${prefix}index.html: benchmark values differ from benchmarks.json`,
+	);
+	assert.equal(
+		intro.metricValues[0],
+		String(benchmarkData.groups.find((g) => g.unit.en === 'MiB')?.rows[0].value),
 	);
 }
 

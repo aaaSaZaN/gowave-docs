@@ -1,29 +1,18 @@
 ---
-import { Icon } from '@astrojs/starlight/components';
 import data from '../data/benchmarks.json';
 
 interface Props {
 	lang: 'ru' | 'en';
-	/** Link to the benchmarks page; off on that page itself. */
-	showLink?: boolean;
 }
 
-const { lang, showLink = true } = Astro.props;
-// Absolute, so the link survives the landing page opened without its trailing slash.
-const benchmarksHref = `${import.meta.env.BASE_URL.replace(/\/$/, '')}${lang === 'en' ? '/en' : ''}/benchmarks/`;
+const { lang } = Astro.props;
 const t = (text: { ru: string; en: string }) => text[lang];
 const format = (value: number) =>
 	new Intl.NumberFormat(lang === 'ru' ? 'ru-RU' : 'en-US', {
 		maximumFractionDigits: value < 10 ? 1 : 0,
 	}).format(value);
 
-// Lead with memory on the home page. The benchmark article shows the full suite.
-const home = showLink;
-const order = ['MiB', 'ms', 'requests/s'];
-const selected = home
-	? [...data.groups].sort((a, b) => order.indexOf(a.unit.en) - order.indexOf(b.unit.en))
-	: data.groups;
-const groups = selected.map((group) => {
+const groups = data.groups.map((group) => {
 	const max = Math.max(...group.rows.map((row) => row.value));
 	const best = group.higherIsBetter
 		? Math.max(...group.rows.map((row) => row.value))
@@ -39,100 +28,39 @@ const groups = selected.map((group) => {
 });
 ---
 
-<section
-	class:list={['bench not-content', { 'bench-home': home }]}
-	aria-label={lang === 'ru' ? 'Бенчмарки' : 'Benchmarks'}
->
-	{home && (
-		<header class="bench-intro">
-			<h2>{lang === 'ru' ? 'Сравнение с Remnawave' : 'Gowave vs. Remnawave'}</h2>
-			<p>
-				{lang === 'ru'
-					? 'Сравнили Gowave и Remnawave 3.4.11 на одном стенде. У каждой панели по два ядра, 2 ГиБ памяти и своя база PostgreSQL 17 с 1 000 пользователей.'
-					: 'We tested Gowave and Remnawave 3.4.11 on the same machine. Each panel had two CPU cores, 2 GiB of memory and a separate PostgreSQL 17 database with 1,000 users.'}
-			</p>
-			<a href={benchmarksHref} class="home-link">
-				{lang === 'ru' ? 'Методика и результаты' : 'Methodology and results'}
-				<Icon name="right-arrow" />
-			</a>
-		</header>
-	)}
-	<div class="bench-chart">
-		{home && (
-			<fieldset class="bench-switch" hidden>
-				<legend class="sr-only">{lang === 'ru' ? 'Показатель' : 'Metric'}</legend>
-				{groups.map((group, index) => (
-					<label>
-						<input type="radio" name="home-benchmark" value={index} checked={index === 0} />
-						<span>
-							{group.unit.en === 'MiB' ? (lang === 'ru' ? 'Память' : 'Memory') : t(group.title)}
+<section class="bench not-content" aria-label={lang === 'ru' ? 'Бенчмарки' : 'Benchmarks'}>
+	<div class="bench-grid">
+		{groups.map((group) => (
+			<figure class="bench-card">
+				<figcaption>
+					<span class="bench-title">{t(group.title)}</span>
+					<span class="bench-subtitle">{t(group.subtitle)}</span>
+				</figcaption>
+				{group.rows.map((row) => (
+					<div class:list={['bench-row', { best: row.best }]}>
+						<span>{row.label}</span>
+						<span class="bench-quantity">
+							<span class="bench-value">{format(row.value)}</span> {t(group.unit)}
 						</span>
-					</label>
+						<span class="bench-track">
+							<span class="bench-bar" style={`width: ${row.width}%`} />
+						</span>
+					</div>
 				))}
-			</fieldset>
-		)}
-		<div class="bench-grid" aria-live={home ? 'polite' : undefined}>
-			{groups.map((group, index) => (
-				<figure
-					class="bench-card"
-					data-home-metric={home ? index : undefined}
-					hidden={home && index > 0}
-				>
-					<figcaption>
-						<span class="bench-title">{t(group.title)}</span>
-						<span class="bench-subtitle">{t(group.subtitle)}</span>
-					</figcaption>
-					{group.rows.map((row) => (
-						<div class:list={['bench-row', { best: row.best }]}>
-							<span>{row.label}</span>
-							<span class="bench-quantity">
-								<span class="bench-value">{format(row.value)}</span> {t(group.unit)}
-							</span>
-							<span class="bench-track">
-								<span class="bench-bar" style={`width: ${row.width}%`} />
-							</span>
-						</div>
-					))}
-					<p class="direction">
-						{group.higherIsBetter
-							? lang === 'ru'
-								? '↑ Больше — лучше'
-								: '↑ Higher is better'
-							: lang === 'ru'
-								? '↓ Меньше — лучше'
-								: '↓ Lower is better'}
-					</p>
-				</figure>
-			))}
-		</div>
+				<p class="direction">
+					{group.higherIsBetter
+						? lang === 'ru'
+							? '↑ Больше — лучше'
+							: '↑ Higher is better'
+						: lang === 'ru'
+							? '↓ Меньше — лучше'
+							: '↓ Lower is better'}
+				</p>
+			</figure>
+		))}
 	</div>
-	{!home && <p class="bench-note">{t(data.note)}</p>}
+	<p class="bench-note">{t(data.note)}</p>
 </section>
-
-<script>
-document.addEventListener('astro:page-load', () => {
-	const picker = document.querySelector<HTMLFieldSetElement>('.bench-switch');
-	if (picker) {
-		const panels = document.querySelectorAll<HTMLElement>('[data-home-metric]');
-		const showMetric = () => {
-			const selected = picker.querySelector<HTMLInputElement>('input:checked')?.value;
-			for (const panel of panels) panel.hidden = panel.dataset.homeMetric !== selected;
-		};
-		showMetric();
-		picker.hidden = false;
-		picker.addEventListener('change', () => {
-			picker.setAttribute('data-interacted', '');
-			showMetric();
-		});
-		window.addEventListener('pageshow', showMetric);
-		document.addEventListener(
-			'astro:before-swap',
-			() => window.removeEventListener('pageshow', showMetric),
-			{ once: true },
-		);
-	}
-});
-</script>
 
 <style>
 .bench {
@@ -226,180 +154,5 @@ figcaption {
 .direction,
 .bench-note {
 	margin: 1.25rem 0 0;
-}
-
-.bench-home {
-	position: relative;
-	isolation: isolate;
-	display: grid;
-	align-items: center;
-	gap: 2rem;
-	margin: 0;
-	padding-block: var(--home-space);
-	border-top: 1px solid var(--gw-border);
-}
-
-.bench-home::before {
-	content: "";
-	position: absolute;
-	z-index: -1;
-	pointer-events: none;
-	inset: 8% -2% 8% 36%;
-	background: radial-gradient(
-		ellipse 68% 64% at 58% 50%,
-		color-mix(in srgb, var(--gw-accent) 13%, transparent),
-		color-mix(in srgb, var(--gw-blue) 10%, transparent) 45%,
-		transparent 74%
-	);
-	filter: blur(28px);
-}
-
-:global([data-theme="light"]) .bench-home::before {
-	opacity: 0.55;
-}
-
-.bench-intro h2 {
-	max-width: 16ch;
-	margin: 0;
-	overflow-wrap: anywhere;
-}
-
-.bench-intro p {
-	max-width: 46ch;
-	margin-block: 1.5rem 1rem;
-	color: var(--gw-muted);
-	font-size: 1.0625rem;
-	line-height: 1.65;
-}
-
-.bench-home .bench-chart {
-	min-width: 0;
-	border-radius: var(--gowave-radius);
-	border: 1px solid var(--gw-border);
-	overflow: hidden;
-	background: color-mix(in srgb, var(--gw-surface) 88%, transparent);
-	backdrop-filter: blur(8px);
-	box-shadow:
-		inset 0 1px 0 color-mix(in srgb, var(--gw-heading) 6%, transparent),
-		0 16px 40px -24px rgba(0, 0, 0, 0.55);
-}
-
-:global([data-theme="light"]) .bench-home .bench-chart {
-	box-shadow:
-		inset 0 1px 0 color-mix(in srgb, #fff 70%, transparent),
-		0 16px 36px -24px rgba(17, 21, 26, 0.14);
-}
-
-.bench-home .bench-card {
-	padding: clamp(1.125rem, 3vw, 2.25rem);
-	border: 0;
-	background: none;
-}
-
-.bench-switch:not([hidden]) {
-	display: grid;
-	grid-template-columns: repeat(4, minmax(0, 1fr));
-	padding: 0;
-	margin: 0;
-	border: 0;
-	border-bottom: 1px solid var(--gw-border);
-	min-width: 0;
-}
-
-.bench-switch label {
-	display: grid;
-	position: relative;
-}
-
-.bench-switch input {
-	position: absolute;
-	inset: 0;
-	width: 100%;
-	height: 100%;
-	margin: 0;
-	appearance: none;
-	border: none;
-	background: transparent;
-	cursor: pointer;
-}
-
-.bench-switch span {
-	display: grid;
-	place-items: center;
-	min-height: 3.5rem;
-	padding: 0.45rem;
-	color: var(--gw-muted);
-	font-size: 0.925rem;
-	line-height: 1.25;
-	font-weight: 550;
-	text-align: center;
-}
-
-.bench-switch input:hover + span {
-	color: var(--gw-heading);
-}
-
-.bench-switch input:checked + span {
-	color: var(--gw-accent-text);
-	box-shadow: inset 0 -2px var(--gw-accent);
-	background: var(--gw-accent-soft);
-}
-
-.bench-switch input:focus-visible {
-	outline: 2px solid var(--gw-accent);
-	outline-offset: -4px;
-}
-
-.bench-home .bench-title {
-	font-size: clamp(1.4rem, 2.2vw, 2rem);
-	letter-spacing: -0.04em;
-	line-height: 1.25;
-}
-
-.bench-home .bench-row {
-	font-size: 1rem;
-	margin-block-start: 1.5rem;
-}
-
-.bench-home .bench-value {
-	font-size: clamp(1.125rem, 1.9vw, 1.625rem);
-}
-
-.bench-home .bench-track {
-	height: 1rem;
-}
-
-@media (min-width: 62rem) {
-	.bench-home {
-		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-		gap: var(--home-gap);
-	}
-}
-
-@media (width < 62rem) {
-	.bench-home::before {
-		inset: 28% -4% 2%;
-	}
-}
-
-@media (width < 38rem) {
-	.bench-switch:not([hidden]) {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-	}
-	.bench-switch span {
-		min-height: 2.875rem;
-	}
-}
-
-@media (prefers-reduced-motion: no-preference) {
-	.bench-switch[data-interacted] + .bench-grid .bench-bar {
-		animation: fill-bar 350ms var(--gw-ease);
-	}
-
-	@keyframes fill-bar {
-		from {
-			transform: scaleX(0.01);
-		}
-	}
 }
 </style>

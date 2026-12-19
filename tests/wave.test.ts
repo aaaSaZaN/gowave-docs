@@ -1,5 +1,12 @@
 import { describe, expect, test } from 'bun:test';
-import { sampleSparkDots, WAVE_STRANDS, wavePath } from '../src/lib/wave';
+import {
+	dotMask,
+	dotQuantizeLevel,
+	dotRadiusFactor,
+	dotWaveColumn,
+	nextWavePaint,
+	wavePath,
+} from '../src/lib/wave';
 
 describe('Gowave wave artwork', () => {
 	test('each strand meets its first frame at the loop boundary', () => {
@@ -66,41 +73,61 @@ describe('Gowave wave artwork', () => {
 		}
 	});
 
-	test('strand metadata totals 54 strands', () => {
-		const total = WAVE_STRANDS.reduce((sum, strand) => sum + strand.count, 0);
-		expect(total).toBe(54);
+	test('static dot columns have bounded crests on both sides of the copy', () => {
+		for (const portrait of [false, true]) {
+			for (const x of [0.14, 0.5, 0.8]) {
+				const sample = dotWaveColumn(x, portrait);
+				const levels = Array.from({ length: 41 }, (_, row) => {
+					const value = sample(row / 40);
+					expect(value).toBeGreaterThanOrEqual(0);
+					expect(value).toBeLessThanOrEqual(1);
+					return dotQuantizeLevel(value * dotMask(x, row / 40, portrait));
+				});
+				expect(Math.max(...levels)).toBeGreaterThanOrEqual(2);
+				expect(levels.slice(0, 10).every((level) => level === 0)).toBe(true);
+			}
+			expect(dotWaveColumn(0.14, portrait)(portrait ? 0.62 : 0.54)).toBeGreaterThan(0.15);
+		}
 	});
 
-	test('spark sampler emits bounded periodic dots responsive to pointer offsets', () => {
-		const start = new Float32Array(1024 * 3);
-		const loop = new Float32Array(1024 * 3);
-		const shifted = new Float32Array(1024 * 3);
-
-		const startCount = sampleSparkDots(0, 0, 0, start);
-		const loopCount = sampleSparkDots(1, 0, 0, loop);
-		const shiftedCount = sampleSparkDots(0.25, 36, -48, shifted);
-
-		expect(startCount).toBeGreaterThan(200);
-		expect(startCount).toBeLessThanOrEqual(1024);
-		expect(loopCount).toBe(startCount);
-		expect(loop.subarray(0, loopCount * 3)).toEqual(start.subarray(0, startCount * 3));
-		expect(shiftedCount).toBeGreaterThan(200);
-		expect(shiftedCount).toBeLessThanOrEqual(1024);
-
-		for (let i = 0; i < startCount; i++) {
-			const sx = start[i * 3];
-			const sy = start[i * 3 + 1];
-			const op = start[i * 3 + 2];
-			expect(Number.isFinite(sx)).toBe(true);
-			expect(Number.isFinite(sy)).toBe(true);
-			expect(sx).toBeGreaterThanOrEqual(-24);
-			expect(sx).toBeLessThanOrEqual(784);
-			expect(sy).toBeGreaterThan(-40);
-			expect(sy).toBeLessThan(700);
-			expect(op).toBeGreaterThan(0);
-			expect(op).toBeLessThanOrEqual(1);
+	test('the wave follows display refresh up to 120 frames per second', () => {
+		for (const hz of [60, 90, 120, 144]) {
+			let deadline = 0;
+			let paints = 0;
+			for (let frame = 0; frame < hz * 2; frame++) {
+				const next = nextWavePaint(Math.round((frame * 1000) / hz), deadline);
+				if (next === undefined) continue;
+				deadline = next;
+				paints++;
+			}
+			expect(paints).toBe(Math.min(hz, 120) * 2);
 		}
+	});
 
-		expect(shifted.subarray(0, 30)).not.toEqual(start.subarray(0, 30));
+	test('a long pause never causes catch-up paints', () => {
+		const deadline = nextWavePaint(2000, 16);
+		expect(deadline).toBeCloseTo(2000 + 1000 / 120);
+		expect(nextWavePaint(2006, deadline ?? 0)).toBeUndefined();
+	});
+
+	test('copy and edge fades preserve both side crests and leave the headline clear', () => {
+		for (const portrait of [false, true]) {
+			expect(dotMask(0.5, 0.36, portrait)).toBe(0);
+			for (const x of [0.14, 0.86]) {
+				expect(dotMask(x, 0.02, portrait)).toBe(0);
+				expect(dotMask(x, 0.62, portrait)).toBe(1);
+				expect(dotMask(x, 1, portrait)).toBe(0);
+			}
+		}
+		expect(dotMask(0.15, 0.9, true)).toBe(0);
+		expect(dotMask(0.15, 0.9, false)).toBeGreaterThan(0);
+	});
+
+	test('dots retain the five halftone levels and tiny highlights', () => {
+		expect(dotQuantizeLevel(0.05)).toBe(0);
+		expect(dotRadiusFactor(0)).toBe(0);
+		expect(dotRadiusFactor(1)).toBe(0.38);
+		expect(dotQuantizeLevel(0.95)).toBe(4);
+		expect(dotRadiusFactor(4)).toBe(1);
 	});
 });

@@ -1,5 +1,27 @@
 ---
-import { WAVE_STRANDS, wavePath } from '../lib/wave';
+import { dotMask, dotQuantizeLevel, dotRadiusFactor, dotSeed, dotWaveColumn } from '../lib/wave';
+
+// Zero-length segments with round caps give each level a single compact SVG path.
+function artwork(cols: number, rows: number) {
+	const portrait = rows > cols;
+	const paths = ['', '', '', ''];
+	for (let i = 0; i < cols; i++) {
+		const u = (i + 0.5) / cols;
+		const sample = dotWaveColumn(u, portrait);
+		for (let j = 0; j < rows; j++) {
+			const v = (j + 0.5) / rows;
+			const shimmer = 0.88 + 0.12 * Math.sin(dotSeed(i, j) * 40);
+			const level = dotQuantizeLevel(sample(v) * dotMask(u, v, portrait) * shimmer);
+			if (level === 0) continue;
+			paths[level - 1] += `M${Math.round(u * 1440)} ${Math.round(v * 800)}h0`;
+		}
+	}
+	return paths;
+}
+
+const desktop = artwork(164, 44);
+const mobile = artwork(68, 72);
+const opacity = [0.24, 0.42, 0.62, 0.84];
 ---
 
 <div class="wave-stage wave-layer" aria-hidden="true">
@@ -7,42 +29,36 @@ import { WAVE_STRANDS, wavePath } from '../lib/wave';
 	<svg
 		class="wave-art"
 		aria-hidden="true"
-		viewBox="0 0 760 640"
+		viewBox="0 0 1440 800"
 		preserveAspectRatio="none"
-		fill="none"
 		focusable="false"
 	>
 		<defs>
-			<linearGradient id="water" x1="0" x2="760" gradientUnits="userSpaceOnUse">
-				<stop stop-color="var(--deep)" />
-				<stop offset=".18" stop-color="var(--sea)" />
-				<stop offset=".48" stop-color="var(--foam)" />
-				<stop offset=".79" stop-color="var(--deep)" />
-				<stop offset="1" stop-color="var(--sea)" />
-			</linearGradient>
-			<linearGradient id="ember" x1="0" x2="760" gradientUnits="userSpaceOnUse">
-				<stop stop-color="var(--gw-coral)" />
-				<stop offset=".34" stop-color="var(--sand)" />
-				<stop offset=".75" stop-color="var(--gw-coral)" />
-				<stop offset="1" stop-color="var(--sand)" />
+			<linearGradient id="gw-dot-wave" x1="0" x2="1440" gradientUnits="userSpaceOnUse">
+				<stop offset="0" stop-color="var(--gw-wave-a)" />
+				<stop offset=".28" stop-color="var(--gw-wave-b)" />
+				<stop offset=".5" stop-color="var(--gw-wave-c)" />
+				<stop offset=".72" stop-color="var(--gw-wave-b)" />
+				<stop offset="1" stop-color="var(--gw-wave-a)" />
 			</linearGradient>
 		</defs>
-		<g stroke-linecap="round">
-			{WAVE_STRANDS.map(({ name, count, from, to }) => (
-				<g
-					stroke={name === 'ember' ? 'url(#ember)' : 'url(#water)'}
-					stroke-width={name === 'spark' ? 2 : 0.85}
-					stroke-dasharray={name === 'spark' ? '0.1 8' : undefined}
-				>
-					{Array.from({ length: count }, (_, i) => {
-						const depth = from + ((to - from) * i) / (count - 1);
-						return (
-							<path data-depth={depth} d={wavePath(depth, 0)} opacity={0.36 + (i / count) * 0.48} />
-						);
-					})}
-				</g>
-			))}
-		</g>
+		{[desktop, mobile].map((paths) => (
+			<g
+				class={paths === desktop ? 'desktop' : 'mobile'}
+				stroke="url(#gw-dot-wave)"
+				stroke-linecap="round"
+				fill="none"
+			>
+				{paths.map((d, index) => (
+					<path
+						d={d}
+						opacity={opacity[index]}
+						stroke-width={(paths === desktop ? 7 : 4.5) * dotRadiusFactor(index + 1)}
+						vector-effect="non-scaling-stroke"
+					/>
+				))}
+			</g>
+		))}
 	</svg>
 </div>
 
@@ -52,56 +68,38 @@ import '../scripts/wave';
 
 <style>
 .wave-stage {
-	--sea: #30dded;
-	--foam: #a4fff2;
-	--deep: #428efa;
-	--sand: #ffc686;
 	position: absolute;
-	z-index: -1;
+	z-index: 0;
 	pointer-events: none;
 	inset: 0;
-	margin-inline: calc(50% - 50vw);
+	overflow: hidden;
+	container-type: size;
 }
 
-:global([data-theme="light"]) .wave-stage {
-	--sea: #00a6b0;
-	--foam: #006474;
-	--deep: #206ccc;
-	--sand: #e88933;
-}
-
-.wave-canvas {
-	display: none;
-	width: 100%;
-	height: 100%;
-}
-
+.wave-canvas,
 .wave-art {
+	display: block;
 	width: 100%;
 	height: 100%;
-	display: block;
-	mask-image: linear-gradient(90deg, black 6%, #0009 16%, #0001 32% 68%, #0009 84%, black 94%);
 }
 
-.wave-stage[data-gl-ready] .wave-canvas {
-	display: block;
-}
-
-.wave-stage[data-gl-ready] .wave-art {
+.wave-canvas,
+.wave-stage[data-dots-ready] .wave-art,
+.mobile {
 	display: none;
 }
 
-@media (width < 60rem) {
-	.wave-stage {
-		position: relative;
-		justify-self: center;
-		width: 100vw;
-		height: clamp(11rem, 30svh, 20rem);
-		margin: 1rem 0 0;
+.wave-stage[data-dots-ready] .wave-canvas {
+	display: block;
+}
+
+@container (aspect-ratio < 1) {
+	.desktop {
+		display: none;
 	}
 
-	.wave-art {
-		mask-image: none;
+	.mobile {
+		display: inline;
 	}
 }
 </style>

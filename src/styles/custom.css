@@ -45,8 +45,20 @@
 	--sl-nav-pad-x: var(--gw-gutter);
 	--sl-content-pad-x: var(--gw-gutter);
 	--sl-main-pad: 0;
-	--home-space: clamp(3.25rem, 8vw, 7.5rem);
-	--home-gap: clamp(2rem, 6vw, 6rem);
+	--home-space: clamp(3rem, 7vw, 6rem);
+	--home-gap: clamp(2rem, 6vw, 5rem);
+}
+
+[data-has-hero] header.header {
+	border-bottom-color: transparent;
+	background: var(--gw-bg);
+}
+
+@media (min-width: 50rem) {
+	[data-has-hero] site-search button[data-open-modal] {
+		background: transparent;
+		border-color: var(--gw-border);
+	}
 }
 
 [data-has-hero] main > .content-panel {
@@ -81,10 +93,10 @@
 	display: none;
 }
 
-[data-has-hero] .sl-markdown-content h2 {
+:where([data-has-hero] .sl-markdown-content h2) {
 	color: var(--gw-heading);
 	font-size: clamp(1.75rem, 4vw, 3.35rem);
-	font-weight: 580;
+	font-weight: 540;
 	letter-spacing: -0.05em;
 	line-height: 1.08;
 	text-wrap: balance;
@@ -226,7 +238,7 @@ site-search #starlight__search {
 .sidebar-content a[aria-current="page"] {
 	position: relative;
 	color: var(--gw-heading);
-	background: transparent;
+	background: color-mix(in srgb, var(--gw-accent-soft) 65%, transparent);
 	box-shadow: none;
 	/* Changing weight can rewrap the active link in a narrow sidebar. */
 	font-weight: inherit;
